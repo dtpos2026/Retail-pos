@@ -255,7 +255,10 @@ export default function Pos() {
     if (!validate() || busy) return;
     setBusy(true);
     try {
+      const isNew = !cart.orderId;
       const o = await api('orders.save', payload('hold'));
+      // Auto KOT: a new order goes to the kitchen at once (a running order that is only being edited is not re-sent)
+      if (isNew && settings.token.autoKot) api('print.kot', { orderId: o.id }).then(() => toast('Kitchen ticket printed')).catch(toastError);
       if (printBill) {
         api('print.receipt', { orderId: o.id }).then(() => toast('Bill sent to printer')).catch(toastError);
         dispatch({ type: 'load', cart: cartWithMeta(o) });
@@ -278,13 +281,14 @@ export default function Pos() {
   const complete = async ({ method, tendered, tokenMode, printReceipt, bankAccountId }) => {
     setBusy(true);
     try {
+      const wasSaved = !!cart.orderId; // already sent to the kitchen when it was first saved (Auto KOT)
       const o = await api('orders.save', payload('pay', { payment: { method, tendered, bankAccountId }, tokenMode }));
       setModal(null);
       setLastSale(o);
       newOrder(cart.orderType);
       if (inv.enabled) loadProducts();
       toast(`${o.order_no} completed${o.change_amount > 0 ? ` — Change ${formatMoney(o.change_amount, cur)}` : ''}${o.token_no ? ` — Token #${o.token_no}` : ''}`);
-      api('print.afterSale', { orderId: o.id, receipt: printReceipt })
+      api('print.afterSale', { orderId: o.id, receipt: printReceipt, kot: wasSaved ? false : undefined })
         .then((r) => r.errors.length && toast(`${r.errors.join('\n')}\nYou can reprint from Orders.`, 'error', 7000))
         .catch(toastError);
     } catch (e) {

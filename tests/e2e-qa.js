@@ -167,6 +167,31 @@ let failed = false;
     if (noKot !== 1) throw new Error(`token off + KOT off: expected only the receipt (1 slip), got ${noKot}`);
   });
 
+  await step('Auto KOT: a new held order prints its kitchen ticket at once; with it off the Hold page KOT button prints by hand', async () => {
+    const tk = (await inv('settings.getAll')).token;
+    await inv('settings.set', { section: 'token', values: { ...tk, autoKot: true } });
+    await page.reload(); await page.waitForSelector('.sidebar');
+    await page.click('a[href="#/pos"]');
+    await page.waitForSelector('.pcard');
+    await page.fill('input[placeholder^="Search product"]', 'Beef Burger');
+    await page.click('.pcard:has-text("Beef Burger") >> nth=0');
+    let c0 = comCuts();
+    await page.keyboard.press('F8');
+    await page.waitForTimeout(3500);
+    if (comCuts() - c0 !== 1) throw new Error(`auto KOT on hold: expected 1 slip, got ${comCuts() - c0}`);
+    await inv('settings.set', { section: 'token', values: { ...tk, autoKot: false } });
+    await page.reload(); await page.waitForSelector('.sidebar');
+    await page.click('a[href="#/held"]');
+    await page.waitForSelector('.held-card');
+    c0 = comCuts();
+    await page.click('button:has-text("KOT (")');
+    await page.waitForSelector('.modal:has-text("Kitchen tickets")');
+    await page.click('.modal button:has-text("Print KOT") >> nth=0');
+    await page.waitForTimeout(3500);
+    if (comCuts() - c0 !== 1) throw new Error(`manual KOT: expected 1 slip, got ${comCuts() - c0}`);
+    await page.keyboard.press('Escape');
+  });
+
   await step('cashier: cannot change settings, inventory type or pair printers', async () => {
     await logout();
     await loginAs('Cashier', '1111');

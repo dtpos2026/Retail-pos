@@ -409,14 +409,14 @@ function PrinterTab() {
             <div className="form-grid" style={{ gridTemplateColumns: 'repeat(4, 1fr)' }}>
               <Field label="Paper cut"><Select value={s.v.cut} onChange={(e) => s.set('cut')(e.target.value)} options={[{ value: 'partial', label: 'Partial cut' }, { value: 'full', label: 'Full cut' }, { value: 'none', label: 'No cut (tear)' }]} /></Field>
               <Field label="Extra feed (mm)" hint="Blank space after the receipt"><NumberInput value={s.v.feedMm} onChange={(x) => s.set('feedMm')(Number(x))} /></Field>
-              <Field label="Print quality" hint="High is sharper (drawn at 2× resolution)"><Select value={s.v.quality || 'high'} onChange={(e) => s.set('quality')(e.target.value)} options={[{ value: 'high', label: 'High (recommended)' }, { value: 'standard', label: 'Standard' }]} /></Field>
+              <Field label="Print quality" hint="Standard = the proven v1.8.1 print"><Select value={s.v.quality || 'standard'} onChange={(e) => s.set('quality')(e.target.value)} options={[{ value: 'standard', label: 'Standard (as v1.8.1)' }, { value: 'high', label: 'High (sharper, 2×)' }]} /></Field>
               <Field label="Print darkness"><Select value={s.v.darkness} onChange={(e) => s.set('darkness')(e.target.value)} options={[{ value: 'light', label: 'Light' }, { value: 'normal', label: 'Normal' }, { value: 'dark', label: 'Dark / bold' }]} /></Field>
               <Field label="Side balance (dots)" hint="Left/right equal: − moves print left, + moves it right"><div className="row" style={{ gap: 6 }}>
                 <Button size="sm" onClick={() => s.set('shift')(Math.max(-96, (Number(s.v.shift) || 0) - 4))} title="Move print left">◄</Button>
                 <div className="input b center" style={{ minWidth: 56, textAlign: 'center' }}>{Number(s.v.shift) > 0 ? '+' : ''}{Number(s.v.shift) || 0}</div>
                 <Button size="sm" onClick={() => s.set('shift')(Math.min(96, (Number(s.v.shift) || 0) + 4))} title="Move print right">►</Button>
               </div></Field>
-              <Field label="Print area" hint="Standard: 2 mm blank at each edge (recommended)"><Select value={s.v.printArea || 'standard'} onChange={(e) => s.set('printArea')(e.target.value)} options={[{ value: 'standard', label: 'Standard — fits most printers' }, { value: 'narrow', label: 'Narrow — 4 mm each side (edges cut off)' }, { value: 'full', label: 'Full — edge to edge' }]} /></Field>
+              <Field label="Print area" hint="Only if a printer cuts the edges"><Select value={s.v.printArea || 'full'} onChange={(e) => s.set('printArea')(e.target.value)} options={[{ value: 'full', label: 'Full — as v1.8.1 (default)' }, { value: 'standard', label: 'Standard — 2 mm blank each side' }, { value: 'narrow', label: 'Narrow — 4 mm blank each side' }]} /></Field>
               <Field label="Print width (dots)" hint="Auto = fit to printer / Print area. A fixed width overrides Fit to printer"><Select value={String(s.v.dots)} onChange={(e) => s.set('dots')(Number(e.target.value))} options={[{ value: '0', label: 'Auto' }, { value: '384', label: '384 (48 mm)' }, { value: '448', label: '448 (56 mm)' }, { value: '512', label: '512 (64 mm)' }, { value: '576', label: '576 (72 mm)' }, { value: '640', label: '640 (80 mm)' }]} /></Field>
               <div className="full" style={{ gridColumn: '1 / -1' }}>
                 <div className="b small" style={{ marginBottom: 6 }}>Fit to printer — equal left/right margins on any printer</div>
@@ -540,7 +540,8 @@ function TokenTab() {
       <div className="col" style={{ gap: 16 }}>
         <div className="card card-pad">
           <ToggleRow title="Enable token system" desc="Print a token number for customers / kitchen." checked={v.enabled} onChange={s.set('enabled')} />
-          {!v.enabled && <ToggleRow title="Kitchen ticket (KOT) instead" desc="With tokens off, every paid takeaway / delivery order prints a kitchen ticket for the kitchen." checked={v.kotWhenOff} onChange={s.set('kotWhenOff')} />}
+          <ToggleRow title="Auto KOT — kitchen ticket as soon as an order is created" desc="Every new order (dine-in, takeaway, delivery — held or paid) prints its kitchen ticket automatically. Switch off to print KOTs by hand from Hold / Running (KOT button at the top)." checked={!!v.autoKot} onChange={s.set('autoKot')} />
+          {!v.enabled && !v.autoKot && <ToggleRow title="Kitchen ticket (KOT) instead" desc="With tokens off, every paid takeaway / delivery order prints a kitchen ticket for the kitchen." checked={v.kotWhenOff} onChange={s.set('kotWhenOff')} />}
           <div className="toggle-row">
             <div className="t"><div>Default token mode</div><div>Can be changed on each payment.</div></div>
             <Seg value={v.mode} onChange={s.set('mode')} options={[{ value: 'combined', label: 'Combined' }, { value: 'item', label: 'Per item' }, { value: 'none', label: 'Normal bill only' }]} />

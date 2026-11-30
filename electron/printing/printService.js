@@ -70,7 +70,7 @@ async function printKot({ orderId }) {
 }
 
 /** Receipt + tokens after checkout, according to the auto-print settings. */
-async function printAfterSale({ orderId, receipt, token }) {
+async function printAfterSale({ orderId, receipt, token, kot }) {
   const pr = settings.get('printer');
   const out = { receipt: null, token: null, errors: [] };
   if (receipt ?? pr.autoPrintReceipt) {
@@ -89,7 +89,9 @@ async function printAfterSale({ orderId, receipt, token }) {
     }
   }
   const tk = settings.get('token');
-  if (!tk.enabled && tk.kotWhenOff && o.order_type !== 'dine_in') {
+  // Auto KOT: every new order gets its kitchen ticket (kot === false: it was already printed when the order was saved)
+  const autoKot = tk.autoKot && kot !== false;
+  if (autoKot || (!tk.autoKot && !tk.enabled && tk.kotWhenOff && o.order_type !== 'dine_in')) {
     // no token system: the kitchen still gets its ticket
     try {
       out.kot = await printKot({ orderId });

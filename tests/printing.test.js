@@ -236,3 +236,12 @@ test('fit to printer ruler page: 20 numbered boxes for 80 mm, 14 for 58 mm', () 
   assert.equal((ps.rulerHtml(80).match(/<b>\d+<\/b>/g) || []).length, 40);
   assert.equal((ps.rulerHtml(58).match(/<b>\d+<\/b>/g) || []).length, 28);
 });
+
+test('v1.8.1 print layout is the default; an older saved layout is reset once', () => {
+  const settingsSvc = require('../electron/services/settings');
+  const d = settingsSvc.DEFAULTS.printer;
+  assert.deepEqual([d.printArea, d.quality, d.shift, d.dots, d.calWidth], ['full', 'standard', 0, 0, 0]);
+  const e = escpos.effectiveDots(80, d);
+  assert.deepEqual([e.total, e.left, e.right, e.content], [576, 0, 0, 576], '80 mm = 576 dots edge to edge, as in v1.8.1');
+  assert.equal(escpos.effectiveDots(58, d).content, 384);
+});

@@ -4,7 +4,7 @@ import { PauseCircle, PlayCircle, Printer, ChefHat, XCircle, Armchair, ShoppingB
 import { api } from '../lib/api';
 import { useApp } from '../context/AppContext';
 import { formatQty, orderTypeLabel } from '../lib/format';
-import { PageHead, Button, Loading, Empty, SearchBox, Money, Badge } from '../components/ui';
+import { PageHead, Button, Loading, Empty, SearchBox, Money, Badge, Modal } from '../components/ui';
 
 const KIND = (o) => (o.order_type === 'dine_in' ? 'running' : o.order_type === 'delivery' ? 'delivery' : 'hold');
 
@@ -29,6 +29,7 @@ export default function Held() {
   const [filter, setFilter] = useState('all');
   const [q, setQ] = useState('');
   const [busy, setBusy] = useState('');
+  const [kotOpen, setKotOpen] = useState(false);
   const nav = useNavigate();
 
   const load = () => api('orders.pending', { withItems: true }).then(setRows).catch(toastError);
@@ -75,10 +76,23 @@ export default function Held() {
     }, `${o.order_no} cancelled`);
   };
 
+  const printAllKot = async () => {
+    setBusy('kall');
+    try {
+      for (const o of rows) await api('print.kot', { orderId: o.id });
+      toast(`${rows.length} kitchen ticket(s) sent`);
+    } catch (e) {
+      toastError(e);
+    } finally {
+      setBusy('');
+    }
+  };
+
   if (!rows) return <Loading />;
   return (
     <div className="col" style={{ gap: 16 }}>
       <PageHead title="Hold / Running Orders" sub="Bills you put on hold, and dine-in tables that are still running. Retrieve any of them to continue billing.">
+        <Button icon={ChefHat} onClick={() => setKotOpen(true)} title="See every running / held order and print its kitchen ticket by hand">KOT ({counts.all})</Button>
         <Button icon={RefreshCw} onClick={load}>Refresh</Button>
       </PageHead>
       <div className="card card-pad row wrap">
@@ -93,6 +107,23 @@ export default function Held() {
         <SearchBox value={q} onChange={setQ} placeholder="Order #, table, customer…" style={{ width: 280 }} />
       </div>
 
+      {kotOpen && (
+        <Modal title="Kitchen tickets (KOT)" icon={ChefHat} size="lg" onClose={() => setKotOpen(false)} footer={rows.length > 1 ? <Button variant="primary" icon={ChefHat} loading={busy === 'kall'} onClick={printAllKot}>Print all ({rows.length})</Button> : null}>
+          {rows.length === 0 ? <div className="muted">No running or held orders.</div> : (
+            <div className="col" style={{ gap: 8 }}>
+              {rows.map((o) => (
+                <div key={o.id} className="row" style={{ gap: 10, padding: '8px 0', borderBottom: '1px solid var(--border, #e5e7eb)' }}>
+                  <div className="grow">
+                    <div className="b">{o.order_no} · {orderTypeLabel(o.order_type)}{o.table_name ? <> · <bdi>{o.table_name}</bdi></> : null}</div>
+                    <div className="small muted">{o.item_count} item(s) · {ago(o.created_at)}{(o.items || []).length ? ` · ${o.items.slice(0, 3).map((it) => `${formatQty(it.qty)}× ${it.name}`).join(', ')}${o.items.length > 3 ? '…' : ''}` : ''}</div>
+                  </div>
+                  <Button icon={ChefHat} loading={busy === `k${o.id}`} onClick={() => act(`k${o.id}`, () => api('print.kot', { orderId: o.id }), `KOT ${o.order_no} sent`)}>Print KOT</Button>
+                </div>
+              ))}
+            </div>
+          )}
+        </Modal>
+      )}
       {list.length === 0 ? (
         <div className="card">
           <Empty icon={PauseCircle} title={rows.length ? 'No matching orders' : 'Nothing on hold'} text={rows.length ? 'Try another filter.' : 'Press F8 on the POS screen to hold a bill, or start a dine-in order on a table. It will appear here.'} action={<Button variant="primary" onClick={() => nav('/pos')}>Go to POS</Button>} />

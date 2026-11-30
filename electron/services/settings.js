@@ -57,7 +57,8 @@ const DEFAULTS = {
     feedMm: 3, // extra blank feed after the receipt before the cut
     darkness: 'normal', // light | normal | dark
     dots: 0, // 0 = auto (384 for 58mm, 576 for 80mm)
-    printArea: 'standard', // full | standard | narrow — blank strip at both edges (0 / 2 / 4 mm) so nothing is clipped; used with automatic width
+    printArea: 'full', // full (as in v1.8.1: the whole printable width) | standard | narrow — optional blank strip at both edges (2 / 4 mm)
+    layoutRev: 4, // bumped when the print layout defaults change; older saved layouts are reset once to the v1.8.1 behaviour
     calLeft: 0, // "Fit to printer": dots hidden at the left edge (measured with the numbered ruler)
     calWidth: 0, // "Fit to printer": dots visible (0 = not calibrated)
     shift: 0, // horizontal balance in dots (+ moves the print to the right, - to the left)
@@ -65,7 +66,7 @@ const DEFAULTS = {
     compatCut: false, // older printers without "feed and cut"
     openDrawer: false, // kick the cash drawer (connected to the receipt printer) when a receipt prints
     fallbackAny: true, // chosen printer missing / not working: print on another available printer instead of failing
-    quality: 'high', // high = drawn at 2x and averaged down (sharper text) | standard = 1x
+    quality: 'standard', // high = drawn at 2x and averaged down (sharper text) | standard = 1x
     serialBaud: 9600, // COM printers on a cable (USB-serial / RS-232); Bluetooth ignores it
     serialSpeed: 'auto', // auto | safe | medium | fast — how quickly a job is pushed into a COM / Bluetooth printer
   },
@@ -91,6 +92,7 @@ const DEFAULTS = {
     quickCategoryIds: [],
     quickProductIds: [],
     quickOrderTypes: ['takeaway'], // POS modes in which tapping such an item makes the instant token sale
+    autoKot: false, // print the kitchen ticket (KOT) automatically as soon as an order is created (any order type); off = print it by hand from Hold / Running
     kotWhenOff: true, // token system switched off: print a kitchen ticket (KOT) after each paid takeaway / delivery order
   },
   sales: {
@@ -190,6 +192,11 @@ function get(section) {
     }
   }
   if (section === 'receipt' && stored) migrateMargins(stored);
+  if (section === 'printer' && stored && stored.layoutRev !== DEFAULTS.printer.layoutRev) {
+    // v1.10.13 hotfix: go back to the proven v1.8.1 print layout (full width, 1x, no side strip / fitting / balance)
+    Object.assign(stored, { printArea: 'full', quality: 'standard', shift: 0, dots: 0, calLeft: 0, calWidth: 0, layoutRev: DEFAULTS.printer.layoutRev });
+    ctx.db.run("INSERT INTO settings (key, value) VALUES ('printer', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", [JSON.stringify(stored)]);
+  }
   const value = merge(DEFAULTS[section], stored);
   if (section === 'receipt') value.marginLeft = value.marginRight = value.marginSide;
   cache.set(section, value);
@@ -217,6 +224,7 @@ function migrateMargins(stored) {
     }
     if (!Number(pr.shift)) {
       pr.shift = Math.max(-96, Math.min(96, Math.round((l - r) * 8)));
+      pr.layoutRev = DEFAULTS.printer.layoutRev; // a deliberate balance, not an old layout
       ctx.db.run("INSERT INTO settings (key, value) VALUES ('printer', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", [JSON.stringify(pr)]);
       cache.delete('printer');
     }
@@ -259,7 +267,7 @@ function validate(section, v) {
     if (v.copies < 1 || v.copies > 5) throw new AppError('Copies must be between 1 and 5.');
   }
   if (section === 'printer') {
-    if (!['full', 'standard', 'narrow'].includes(v.printArea)) v.printArea = 'standard';
+    if (!['full', 'standard', 'narrow'].includes(v.printArea)) v.printArea = 'full';
     if (!['thermal', 'driver'].includes(v.method)) throw new AppError('Unknown print method.');
     if (!['partial', 'full', 'none'].includes(v.cut)) throw new AppError('Unknown cut mode.');
     if (!Number.isInteger(Number(v.shift)) || v.shift < -96 || v.shift > 96) throw new AppError('Side balance must be a whole number between -96 and 96 dots.');

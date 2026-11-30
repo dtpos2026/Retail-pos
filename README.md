@@ -14,6 +14,12 @@ Retail-pos/                  ← POS software (Windows, offline). Run npm comman
 ```
 
 
+## What's new in v1.10.14
+
+- **Back to the proven v1.8.1 print layout** (the one that printed well on every printer): full printable width (72 mm on 80 mm paper, 48 mm on 58 mm), 1× rendering, equal left/right margins, and the original *Compact* mode. Saved layouts from v1.10.x (Print area, Print width, Side balance, Fit to printer, High quality) are reset once to this default; the options are still there if a particular printer needs them.
+- **Auto KOT** (Settings → Tokens): switch on and every new order (dine-in, takeaway, delivery) prints its kitchen ticket as soon as it is created. A running order that is only edited is not re-sent, and paying it does not print a second KOT.
+- **Manual KOT**: with Auto KOT off, *Hold / Running* has a **KOT** button at the top — it lists every running / held order and prints its kitchen ticket (one, or *Print all*).
+
 ## What's new in v1.10.13
 
 - **Fit to printer** (Settings → Printers → Thermal): *1. Print ruler* prints a numbered ruler (one box per 4 mm) across the full width. Enter the first number you can read fully at the **left** edge and the last at the **right** edge, press *Apply*, *Save*. DT Retail POS then centres the receipt inside what *your* printer really shows, so left and right margins are equal on any printer (Bixolon, Xprinter, Rongta, Epson, 58 mm minis…). *Reset* returns to automatic.
