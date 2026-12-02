@@ -248,8 +248,9 @@ function ReceiptTab() {
             <Field label="Side margin (mm)" hint="Left = Right, always equal"><NumberInput value={v.marginSide} onChange={(x) => { const n = Number(x); s.setV({ ...v, marginSide: n, marginLeft: n, marginRight: n }); }} /></Field>
             <div className="small faint" style={{ alignSelf: 'end', paddingBottom: 8 }}>Printer not centred? Use <b>Settings → Printers → Side balance</b>.</div>
             <Field label="Font size (px)"><NumberInput value={v.fontSize} onChange={(x) => s.set('fontSize')(Number(x))} /></Field>
+            <Field label="Text weight" hint="Darker / Bold prints clearer on thermal paper"><Select value={v.fontWeight || 'normal'} onChange={(e) => s.set('fontWeight')(e.target.value)} options={[{ value: 'normal', label: 'Normal' }, { value: 'medium', label: 'Darker' }, { value: 'bold', label: 'Bold' }, { value: 'heavy', label: 'Extra bold' }]} /></Field>
             <Field label="Font">
-              <Select value={v.fontFamily} onChange={(e) => s.set('fontFamily')(e.target.value)} options={[{ value: 'sans', label: 'Arial (clear)' }, { value: 'mono', label: 'Monospace' }, { value: 'condensed', label: 'Condensed' }, { value: 'serif', label: 'Serif' }]} />
+              <Select value={v.fontFamily} onChange={(e) => s.set('fontFamily')(e.target.value)} options={[{ value: 'sans', label: 'Arial (clear)' }, { value: 'tahoma', label: 'Tahoma' }, { value: 'verdana', label: 'Verdana (wide, very clear)' }, { value: 'segoe', label: 'Segoe UI' }, { value: 'calibri', label: 'Calibri' }, { value: 'trebuchet', label: 'Trebuchet' }, { value: 'mono', label: 'Monospace (Consolas)' }, { value: 'courier', label: 'Courier New' }, { value: 'condensed', label: 'Condensed' }, { value: 'serif', label: 'Serif' }]} />
             </Field>
             <Field label="Business name align">
               <Select value={v.nameAlign} onChange={(e) => s.set('nameAlign')(e.target.value)} options={['left', 'center', 'right'].map((x) => ({ value: x, label: x[0].toUpperCase() + x.slice(1) }))} />

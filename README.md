@@ -14,6 +14,10 @@ Retail-pos/                  ← POS software (Windows, offline). Run npm comman
 ```
 
 
+## What's new in v1.10.19
+
+- **More receipt fonts and a Text weight option** (Settings → Receipt): Arial, Tahoma, Verdana, Segoe UI, Calibri, Trebuchet, Consolas, Courier New, Condensed, Serif; and *Text weight* Normal / Darker / Bold / Extra bold for clearer thermal print. For the sharpest result also set Settings → Printers → *Print quality* to High.
+
 ## What's new in v1.10.18
 
 - **Two separate modules:** **Tokens** (sidebar) is now only the token ledger for token items (roti, naan… chosen items / categories): tokens issued, quantity per item, duplicate prints. **KOT** (new sidebar item) is the kitchen board that used to be called Tokens — orders as *Preparing → Ready → Collected*, with kitchen-ticket reprint. Settings tab renamed *Tokens & KOT*.

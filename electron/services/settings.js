@@ -30,6 +30,7 @@ const DEFAULTS = {
     nameAlign: 'center',
     fontSize: 12,
     fontFamily: 'sans',
+    fontWeight: 'normal', // normal | medium (darker) | bold | heavy — text weight for clear thermal print
     footerText: 'Thank you for your visit! Please come again.',
     showCustomer: true,
     showCashier: true,
@@ -270,6 +271,7 @@ function validate(section, v) {
       if (v[k] < 0 || v[k] > 20) throw new AppError('Margins must be between 0 and 20 mm.');
     }
     if (v.fontSize < 8 || v.fontSize > 20) throw new AppError('Font size must be between 8 and 20.');
+    if (!['normal', 'medium', 'bold', 'heavy'].includes(v.fontWeight)) v.fontWeight = 'normal';
     if (v.logoWidth < 10 || v.logoWidth > 100) throw new AppError('Logo size must be between 10% and 100%.');
     if (v.copies < 1 || v.copies > 5) throw new AppError('Copies must be between 1 and 5.');
   }

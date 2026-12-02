@@ -10,6 +10,23 @@ const FONT_FAMILIES = {
   mono: "Consolas, 'Lucida Console', 'Courier New'",
   condensed: "'Arial Narrow', 'Roboto Condensed', Arial",
   serif: "Georgia, 'Times New Roman'",
+  tahoma: "Tahoma, Verdana, 'Segoe UI'",
+  verdana: "Verdana, Tahoma, 'Segoe UI'",
+  segoe: "'Segoe UI', Tahoma, Arial",
+  calibri: "Calibri, Carlito, 'Segoe UI', Arial",
+  trebuchet: "'Trebuchet MS', Tahoma, Arial",
+  courier: "'Courier New', Courier, monospace",
+};
+
+/**
+ * Text weight for thermal printing. 'bold' = every line bold; 'medium' / 'heavy' add a hair-thin outline so strokes
+ * print darker and clearer on a thermal head without changing the layout.
+ */
+const FONT_WEIGHTS = {
+  normal: '',
+  medium: '-webkit-text-stroke:.22px #000;',
+  bold: 'font-weight:700;',
+  heavy: 'font-weight:700;-webkit-text-stroke:.3px #000;',
 };
 
 let fontCss = null;
@@ -63,7 +80,7 @@ function sideMargin({ marginSide, marginLeft, marginRight }) {
   return Math.max(0, Math.min(Number(marginLeft) || 0, Number(marginRight) || 0));
 }
 
-function baseCss({ paperWidth, bodyWidth, marginTop, marginSide, marginRight, marginBottom, marginLeft, fontSize, fontFamily, compact }) {
+function baseCss({ paperWidth, bodyWidth, marginTop, marginSide, marginRight, marginBottom, marginLeft, fontSize, fontFamily, fontWeight, compact }) {
   const side = sideMargin({ marginSide, marginLeft, marginRight });
   const fam = FONT_FAMILIES[fontFamily] || FONT_FAMILIES.sans;
   const bw = bodyWidth || paperWidth;
@@ -73,7 +90,7 @@ function baseCss({ paperWidth, bodyWidth, marginTop, marginSide, marginRight, ma
 html,body{background:#fff;color:#000}
 body{width:${bw}mm;padding:${marginTop}mm ${side}mm ${marginBottom}mm ${side}mm;
   font-family:${fam},'RPOS Urdu',sans-serif;font-size:${fontSize}px;line-height:${lh};
-  -webkit-print-color-adjust:exact;print-color-adjust:exact;overflow:hidden}
+  ${FONT_WEIGHTS[fontWeight] || ''}-webkit-print-color-adjust:exact;print-color-adjust:exact;overflow:hidden}
 bdi{unicode-bidi:isolate}
 table{width:100%;border-collapse:collapse}
 td,th{vertical-align:top}
@@ -97,4 +114,4 @@ function wrap(css, body, title = 'Receipt') {
   return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>${css}</style></head><body>${body}</body></html>`;
 }
 
-module.exports = { sideMargin, FONT_FAMILIES, urduFontCss, esc, t, baseCss, logoHtml, wrap, bodyWidthMm };
+module.exports = { sideMargin, FONT_FAMILIES, FONT_WEIGHTS, urduFontCss, esc, t, baseCss, logoHtml, wrap, bodyWidthMm };

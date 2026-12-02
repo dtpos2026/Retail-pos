@@ -255,3 +255,20 @@ test('job resets the printer print area (left margin 0 + width) and feeds exactl
   assert.equal(d.height, 4); assert.equal(d.cuts, 1); assert.equal(d.feedDots, 0, 'no hidden feed with Extra feed 0');
   assert.equal(require('../electron/services/settings').DEFAULTS.printer.feedMm, 0);
 });
+
+test('receipt fonts and text weight: new fonts, darker / bold / extra bold, invalid value falls back', () => {
+  const common = require('../electron/printing/common');
+  const settingsSvc = require('../electron/services/settings');
+  for (const k of ['tahoma', 'verdana', 'segoe', 'calibri', 'trebuchet', 'courier']) assert.ok(common.FONT_FAMILIES[k], k);
+  const css = (fontWeight, fontFamily = 'sans') => common.baseCss({ paperWidth: 80, bodyWidth: 72, marginTop: 2, marginBottom: 2, marginSide: 1, fontSize: 12, fontFamily, fontWeight });
+  assert.doesNotMatch(css('normal'), /text-stroke/);
+  assert.match(css('medium'), /text-stroke:\.22px/);
+  assert.match(css('bold'), /body\{[^}]*font-weight:700/);
+  assert.match(css('heavy'), /font-weight:700;-webkit-text-stroke:\.3px/);
+  assert.match(css('normal', 'verdana'), /Verdana/);
+  settingsSvc.set('receipt', { fontWeight: 'heavy' });
+  assert.equal(settingsSvc.get('receipt').fontWeight, 'heavy');
+  settingsSvc.set('receipt', { fontWeight: 'weird' });
+  assert.equal(settingsSvc.get('receipt').fontWeight, 'normal');
+  assert.equal(settingsSvc.DEFAULTS.receipt.fontWeight, 'normal');
+});
