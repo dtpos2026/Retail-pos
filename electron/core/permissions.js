@@ -8,7 +8,7 @@ const PERMISSIONS = [
   { key: 'products', label: 'Products' },
   { key: 'categories', label: 'Categories' },
   { key: 'customers', label: 'Customers' },
-  { key: 'tokens', label: 'Tokens' },
+  { key: 'tokens', label: 'Tokens & KOT' },
   { key: 'inventory', label: 'Inventory' },
   { key: 'reports', label: 'Reports' },
   { key: 'users', label: 'Users' },

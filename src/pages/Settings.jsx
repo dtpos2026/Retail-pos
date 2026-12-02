@@ -24,7 +24,7 @@ const TABS = [
   { key: 'receipt', label: 'Receipt', icon: ReceiptText },
   { key: 'printer', label: 'Printers', icon: Printer },
   { key: 'staff', label: 'Waiters & Riders', icon: UserRound },
-  { key: 'token', label: 'Tokens', icon: Ticket },
+  { key: 'token', label: 'Tokens & KOT', icon: Ticket },
   { key: 'sales', label: 'Sales & Tax', icon: Percent },
   { key: 'payment', label: 'Payments', icon: Wallet },
   { key: 'inventory', label: 'Inventory', icon: Boxes },

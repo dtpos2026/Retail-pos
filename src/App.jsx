@@ -16,6 +16,7 @@ import Products from './pages/Products';
 import Categories from './pages/Categories';
 import Customers from './pages/Customers';
 import Tokens from './pages/Tokens';
+import Kot from './pages/Kot';
 import Inventory from './pages/Inventory';
 import Reports from './pages/Reports';
 import Users from './pages/Users';
@@ -31,6 +32,7 @@ export const MODULES = [
   { path: '/categories', perm: 'categories', element: <Categories /> },
   { path: '/customers', perm: 'customers', element: <Customers /> },
   { path: '/tokens', perm: 'tokens', element: <Tokens /> },
+  { path: '/kot', perm: 'tokens', element: <Kot /> },
   { path: '/inventory', perm: 'inventory', element: <Inventory /> },
   { path: '/reports', perm: 'reports', element: <Reports /> },
   { path: '/users', perm: 'users', element: <Users /> },

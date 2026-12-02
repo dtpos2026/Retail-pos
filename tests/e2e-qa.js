@@ -72,7 +72,7 @@ let failed = false;
   });
 
   await step('sweep: every page opens without an error screen or console error', async () => {
-    const routes = ['dashboard', 'pos', 'held', 'orders', 'tables', 'products', 'categories', 'customers', 'tokens', 'inventory', 'reports', 'users', 'settings'];
+    const routes = ['dashboard', 'pos', 'held', 'orders', 'tables', 'products', 'categories', 'customers', 'tokens', 'kot', 'inventory', 'reports', 'users', 'settings'];
     for (const r of routes) {
       await page.click(`a[href="#/${r}"]`);
       await page.waitForTimeout(700);

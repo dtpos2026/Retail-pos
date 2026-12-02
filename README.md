@@ -14,6 +14,10 @@ Retail-pos/                  ← POS software (Windows, offline). Run npm comman
 ```
 
 
+## What's new in v1.10.18
+
+- **Two separate modules:** **Tokens** (sidebar) is now only the token ledger for token items (roti, naan… chosen items / categories): tokens issued, quantity per item, duplicate prints. **KOT** (new sidebar item) is the kitchen board that used to be called Tokens — orders as *Preparing → Ready → Collected*, with kitchen-ticket reprint. Settings tab renamed *Tokens & KOT*.
+
 ## What's new in v1.10.17
 
 - **No hidden extra paper:** the bottom margin you set is now really kept, and *Extra feed* defaults to **0** (the old default 3 mm is reset once; a value you chose yourself stays). Blank paper below the text = your bottom margin + Extra feed, nothing else. (The blank paper before the first line of the *next* slip is the printer's own head-to-cutter gap — it exists on every cutter printer and cannot be removed by software.)

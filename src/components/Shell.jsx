@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard, ShoppingCart, ReceiptText, Armchair, Package, Tags, Users2, Ticket, Boxes, BarChart3, UserCog, Settings as SettingsIcon,
-  LogOut, PanelLeftClose, PanelLeftOpen, ShieldAlert, KeyRound, PauseCircle,
+  LogOut, PanelLeftClose, PanelLeftOpen, ShieldAlert, KeyRound, PauseCircle, ChefHat,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { api } from '../lib/api';
@@ -20,6 +20,7 @@ export const NAV = [
   { to: '/categories', label: 'Categories', icon: Tags, perm: 'categories' },
   { to: '/customers', label: 'Customers', icon: Users2, perm: 'customers' },
   { to: '/tokens', label: 'Tokens', icon: Ticket, perm: 'tokens' },
+  { to: '/kot', label: 'KOT', icon: ChefHat, perm: 'tokens' },
   { to: '/inventory', label: 'Inventory', icon: Boxes, perm: 'inventory' },
   { to: '/reports', label: 'Reports', icon: BarChart3, perm: 'reports' },
   { to: '/users', label: 'Users', icon: UserCog, perm: 'users' },

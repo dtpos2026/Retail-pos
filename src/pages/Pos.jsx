@@ -639,7 +639,7 @@ export default function Pos() {
             <Button size="sm" variant="danger-ghost" icon={Trash2} onClick={clearCart} disabled={!cart.items.length && !cart.orderId}>Clear</Button>
           </div>
           {cartTokenLines.length > 0 && (
-            <Button size="lg" icon={Ticket} className="grow" style={{ width: '100%', marginBottom: 8 }} loading={tokenBusy} onClick={printTokenFromCart} title="Print the token for the token items in the cart and record it in Tokens → Ledger">
+            <Button size="lg" icon={Ticket} className="grow" style={{ width: '100%', marginBottom: 8 }} loading={tokenBusy} onClick={printTokenFromCart} title="Print the token for the token items in the cart and record it on the Tokens page">
               Print Token ({cartTokenLines.map((l) => `${formatQty(l.qty)}× ${l.name}`).join(', ')})
             </Button>
           )}

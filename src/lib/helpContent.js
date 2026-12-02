@@ -155,18 +155,18 @@ export const TOPICS = [
   {
     id: 'tokens', icon: 'Ticket', group: 'selling', to: '/tokens', perm: 'tokens',
     title: { en: 'Tokens and token items (roti / naan)', ur: 'ٹوکن اور ٹوکن آئٹم (روٹی / نان)' },
-    where: { en: 'Settings → Tokens; sidebar → Tokens', ur: 'سیٹنگز ← Tokens؛ سائیڈ بار ← Tokens' },
+    where: { en: 'Settings → Tokens & KOT; sidebar → Tokens and KOT', ur: 'سیٹنگز ← Tokens؛ سائیڈ بار ← Tokens' },
     steps: {
       en: [
-        'Tokens (numbered slips for the customer): Settings → Tokens → switch on “Token system”. A token prints after each sale; the Tokens page tracks Preparing → Ready → Collected.',
+        'Tokens (numbered slips for the customer): Settings → Tokens → switch on “Token system”. A token prints after each sale; the KOT page (sidebar → KOT) tracks Preparing → Ready → Collected for the kitchen.',
         'Token OFF? Then only the kitchen ticket (KOT) prints for takeaway and delivery. You can switch this off in the same tab (“Kitchen ticket (KOT) instead”).',
-        'Token items: in Settings → Tokens → “Token items” switch it on, choose the order types (e.g. only Takeaway) and tick the categories or individual items (Roti, Naan…).',
-        'In POS, tapping such an item opens a quantity pad. Enter 5 rotis and press “Print token”.',
-        'The sale is completed at once as a paid takeaway; a token with the price prints. No receipt and no KOT are printed for it.',
+        'Token items: in Settings → Tokens & KOT → “Token items” switch it on, choose the order types (e.g. only Takeaway) and tick the categories or individual items (Roti, Naan…).',
+        'In POS, tap such an item to add it to the cart (set the quantity), then press “Print Token” above Pay. The token prints and is recorded on the Tokens page with its number and quantity; printing it again is marked DUPLICATE.',
+        'The Tokens page shows how many tokens were issued and how much of each item went out. (Kitchen orders — Preparing / Ready / Collected — are on the KOT page.)',
         'Prefer to add that item to a normal bill? Use “Add to the bill instead” on the pad.',
       ],
       ur: [
-        'ٹوکن (گاہک کے لیے نمبر والی پرچی): سیٹنگز ← Tokens ← “Token system” آن کریں۔ ہر سیل کے بعد ٹوکن چھپتا ہے؛ Tokens پیج پر Preparing ← Ready ← Collected کی ٹریکنگ ہوتی ہے۔',
+        'ٹوکن (گاہک کے لیے نمبر والی پرچی): سیٹنگز ← Tokens ← “Token system” آن کریں۔ ہر سیل کے بعد ٹوکن چھپتا ہے؛ KOT پیج (سائیڈ بار ← KOT) پر کچن کے لیے Preparing ← Ready ← Collected کی ٹریکنگ ہوتی ہے۔',
         'ٹوکن بند ہو تو ٹیک اوے اور ڈیلیوری پر صرف کچن ٹکٹ (KOT) چھپتا ہے۔ اسی ٹیب میں “Kitchen ticket (KOT) instead” سے یہ طے کر سکتے ہیں۔',
         'ٹوکن آئٹم: سیٹنگز ← Tokens ← “Token items” آن کریں، آرڈر کی قسمیں چنیں (مثلاً صرف Takeaway) اور کیٹیگری یا آئٹم (روٹی، نان…) پر نشان لگائیں۔',
         'POS میں ایسے آئٹم پر ٹیپ کریں تو مقدار والا پیڈ کھلتا ہے۔ 5 روٹیاں لکھیں اور “Print token” دبائیں۔',
