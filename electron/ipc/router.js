@@ -182,6 +182,9 @@ const routes = {
   'orders.addToken': { any: ['orders', 'pos', 'tokens'], fn: (a) => orders.addToken(a) },
   'tokens.list': { any: ['tokens', 'orders'], fn: (a) => tokens.list(a) },
   'tokens.setStatus': { any: ['tokens', 'orders'], fn: (a) => tokens.setStatus(a) },
+  'tokens.ledger': { any: ['tokens', 'orders', 'pos'], fn: (a) => tokens.ledger(a) },
+  'tokens.ledgerPrint': { perm: 'pos', fn: (a) => printService.printLedgerToken(a) },
+  'tokens.ledgerReprint': { any: ['tokens', 'pos'], fn: (a) => printService.reprintLedgerToken(a) },
   'tokens.info': { fn: () => tokens.info() },
   'tokens.resetCounter': { perm: 'settings', fn: () => tokens.resetCounter() },
 

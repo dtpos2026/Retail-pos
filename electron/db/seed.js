@@ -144,7 +144,7 @@ function loadDemo() {
 function clearSales() {
   ctx.db.transaction(() => {
     ctx.db.exec(`
-      DELETE FROM tokens; DELETE FROM payments; DELETE FROM order_items; DELETE FROM orders;
+      DELETE FROM token_log; DELETE FROM tokens; DELETE FROM payments; DELETE FROM order_items; DELETE FROM orders;
       DELETE FROM stock_movements; DELETE FROM counters;
       UPDATE dining_tables SET status = 'available', current_order_id = NULL;
     `);

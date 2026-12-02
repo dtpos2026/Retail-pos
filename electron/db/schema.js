@@ -278,6 +278,29 @@ ALTER TABLE orders ADD COLUMN service_value REAL NOT NULL DEFAULT 0;
 ALTER TABLE orders ADD COLUMN service_charge REAL NOT NULL DEFAULT 0;
 `,
   },
+  {
+    // v1.10.15: token ledger — every printed token (roti / naan counters) with its quantity, and how many times it was printed
+    version: 8,
+    sql: `
+CREATE TABLE token_log (
+  id              INTEGER PRIMARY KEY AUTOINCREMENT,
+  token_no        TEXT NOT NULL,
+  order_id        INTEGER,
+  source          TEXT NOT NULL DEFAULT 'cart',
+  order_type      TEXT NOT NULL DEFAULT 'takeaway',
+  items           TEXT NOT NULL DEFAULT '[]',
+  qty             REAL NOT NULL DEFAULT 0,
+  amount          REAL NOT NULL DEFAULT 0,
+  print_count     INTEGER NOT NULL DEFAULT 0,
+  last_printed_at TEXT,
+  business_date   TEXT NOT NULL,
+  created_by      INTEGER,
+  created_at      TEXT NOT NULL
+);
+CREATE INDEX ix_token_log_date ON token_log(business_date);
+CREATE INDEX ix_token_log_order ON token_log(order_id);
+`,
+  },
 ];
 
 module.exports = { migrations };

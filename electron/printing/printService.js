@@ -55,12 +55,14 @@ async function printReceipt({ orderId, reprint }) {
 }
 
 async function printTokens({ orderId, priced = false }) {
+  const tokensSvc = require('../services/tokens');
   const cfg = settings.get('token');
   const htmls = tokenHtmls({ orderId, overrides: priced ? { token: { showItems: true, showPrices: true, showTotal: true } } : undefined });
   let result;
   for (let i = 0; i < htmls.length; i++) {
     result = await printer().printHtml(htmls[i], { printerName: tokenPrinter(), widthMm: cfg.paperWidth, jobKey: `token:${orderId}:${i}` });
   }
+  tokensSvc.ledgerPrinted({ orderId }); // keeps the token ledger's print count (reprints show up as duplicates)
   return { ...result, count: htmls.length };
 }
 
@@ -105,6 +107,7 @@ async function printAfterSale({ orderId, receipt, token, kot }) {
 /** Token item (roti / naan) sold at once: only its priced token is printed — no bill, no KOT. */
 async function quickTokenSale({ productId, qty, orderType }) {
   const o = orders.quickToken({ productId, qty, orderType });
+  require('../services/tokens').ledgerFromOrder(o);
   let printed = null;
   let error = null;
   try {
@@ -113,6 +116,46 @@ async function quickTokenSale({ productId, qty, orderType }) {
     error = e.userFacing ? e.message : 'Token printing failed — reprint it from Orders.';
   }
   return { order: o, printed, error };
+}
+
+/** Slip for one ledger token (items + quantities + price). A reprint says DUPLICATE on the slip. */
+function ledgerTokenHtml(row) {
+  const cfg = settings.get('token');
+  const dup = row.print_count >= 1;
+  const order = {
+    order_no: 'Token item',
+    order_type: row.order_type,
+    total: row.amount,
+    customer_name: '',
+    tokens: [],
+  };
+  const token = { token_no: row.token_no, created_at: row.created_at, items: row.items.map((i) => ({ name: i.name, qty: i.qty, total: i.total })) };
+  order.tokens = [token];
+  const title = dup ? `${cfg.title || 'TOKEN'} · DUPLICATE ${row.print_count + 1}` : cfg.title || 'TOKEN';
+  return renderToken(order, token, { token: { title, showItems: true, showPrices: true, showTotal: true } });
+}
+
+/** New token for the selected items: recorded in the ledger first, then printed. */
+async function printLedgerToken({ items, orderType }) {
+  const tokensSvc = require('../services/tokens');
+  const row = tokensSvc.ledgerCreate({ items, orderType });
+  let error = null;
+  try {
+    await printer().printHtml(ledgerTokenHtml(row), { printerName: tokenPrinter(), widthMm: settings.get('token').paperWidth, jobKey: `ltoken:${row.id}:0` });
+    tokensSvc.ledgerPrinted({ id: row.id });
+  } catch (e) {
+    error = e.userFacing ? e.message : 'Token printing failed — reprint it from Tokens → Ledger.';
+  }
+  return { row: tokensSvc.ledgerGet(row.id), error };
+}
+
+/** Print a recorded token again; it is marked DUPLICATE on the slip and counted in the ledger. */
+async function reprintLedgerToken({ id }) {
+  const tokensSvc = require('../services/tokens');
+  const row = tokensSvc.ledgerGet(id);
+  await printer().printHtml(ledgerTokenHtml(row), { printerName: tokenPrinter(), widthMm: settings.get('token').paperWidth, jobKey: `ltoken:${row.id}:${row.print_count}` });
+  tokensSvc.ledgerPrinted({ id: row.id });
+  return tokensSvc.ledgerGet(row.id);
 }
 
 function testPageHtml() {
@@ -208,6 +251,9 @@ async function printReportThermal({ key, from, to, width }) {
 
 module.exports = {
   quickTokenSale,
+  printLedgerToken,
+  reprintLedgerToken,
+  ledgerTokenHtml,
   TEMPLATES,
   TOKEN_DESIGNS,
   receiptHtml,

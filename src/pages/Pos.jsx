@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   UtensilsCrossed, ShoppingBag, Bike, Armchair, UserRound, PauseCircle, Percent, Plus, Minus, Trash2, FilePlus2,
-  CreditCard, Printer, Save, X, ScanBarcode, PlusSquare, StickyNote, ShoppingCart, PanelLeft, PanelTop, Users,
+  CreditCard, Printer, Save, X, ScanBarcode, PlusSquare, StickyNote, ShoppingCart, PanelLeft, PanelTop, Users, Ticket,
 } from 'lucide-react';
 import { api } from '../lib/api';
 import { useApp } from '../context/AppContext';
@@ -174,6 +174,45 @@ export default function Pos() {
     [tok, cart.orderType]
   );
   const [tokenBusy, setTokenBusy] = useState(false);
+  // Token items in the cart (roti, naan…): "Print Token" prints + records them; quantities already sent are remembered
+  const [tokenSent, setTokenSent] = useState({});
+  const [lastTokenId, setLastTokenId] = useState(null);
+  const cartTokenLines = useMemo(() => {
+    const byId = new Map((products || []).map((p) => [p.id, p]));
+    const m = new Map();
+    for (const i of cart.items) {
+      const p = byId.get(i.productId);
+      if (!p || i.variantId || !isTokenItem(p)) continue;
+      const e = m.get(i.productId) || { productId: i.productId, name: i.name, qty: 0 };
+      e.qty += Number(i.qty) || 0;
+      m.set(i.productId, e);
+    }
+    return [...m.values()];
+  }, [cart.items, products, isTokenItem]);
+  useEffect(() => {
+    if (!cart.items.length) { setTokenSent({}); setLastTokenId(null); }
+  }, [cart.items.length]);
+  const printTokenFromCart = async () => {
+    const fresh = cartTokenLines.map((l) => ({ ...l, qty: l.qty - (tokenSent[l.productId] || 0) })).filter((l) => l.qty > 0.0005);
+    setTokenBusy(true);
+    try {
+      if (!fresh.length) {
+        if (!lastTokenId) return toast('No token items in the cart.', 'warn');
+        if (!(await confirm({ title: 'Token already printed', message: 'These items already have a token. Print a DUPLICATE (it is marked on the slip and counted in the token ledger)?', confirmText: 'Print duplicate' }))) return;
+        await api('tokens.ledgerReprint', { id: lastTokenId });
+        return toast('Duplicate token printed');
+      }
+      const r = await api('tokens.ledgerPrint', { items: fresh.map((l) => ({ productId: l.productId, qty: l.qty })), orderType: cart.orderType });
+      setLastTokenId(r.row.id);
+      setTokenSent((m) => { const n = { ...m }; fresh.forEach((l) => { n[l.productId] = (n[l.productId] || 0) + l.qty; }); return n; });
+      toast(`Token #${r.row.token_no} — ${fresh.map((l) => `${formatQty(l.qty)}× ${l.name}`).join(', ')}`);
+      if (r.error) toast(`${r.error}`, 'error', 7000);
+    } catch (e) {
+      toastError(e);
+    } finally {
+      setTokenBusy(false);
+    }
+  };
   const sellTokenItem = async (p, qty) => {
     setTokenBusy(true);
     try {
@@ -191,13 +230,13 @@ export default function Pos() {
 
   const pick = useCallback(
     (p) => {
-      if (isTokenItem(p)) setModal({ token: p });
+      if (isTokenItem(p) && tok.quickMode === 'instant') setModal({ token: p });
       else if (p.variants && p.variants.length) setModal({ variant: p });
       else if (p.weighed) setModal({ weigh: { product: p, variant: null } });
       else if (p.open_price) setModal({ price: p });
       else addProduct(p);
     },
-    [addProduct, isTokenItem]
+    [addProduct, isTokenItem, tok.quickMode]
   );
 
   const onSearchKey = async (e) => {
@@ -599,6 +638,11 @@ export default function Pos() {
             <div className="grow" />
             <Button size="sm" variant="danger-ghost" icon={Trash2} onClick={clearCart} disabled={!cart.items.length && !cart.orderId}>Clear</Button>
           </div>
+          {cartTokenLines.length > 0 && (
+            <Button size="lg" icon={Ticket} className="grow" style={{ width: '100%', marginBottom: 8 }} loading={tokenBusy} onClick={printTokenFromCart} title="Print the token for the token items in the cart and record it in Tokens → Ledger">
+              Print Token ({cartTokenLines.map((l) => `${formatQty(l.qty)}× ${l.name}`).join(', ')})
+            </Button>
+          )}
           <div className="pay-actions">
             {cart.orderType === 'dine_in' ? (
               <Button size="lg" icon={Printer} onClick={() => hold(true)} disabled={busy || !cart.items.length} title="Save and print bill (F10)">Bill</Button>

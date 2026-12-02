@@ -14,6 +14,12 @@ Retail-pos/                  ← POS software (Windows, offline). Run npm comman
 ```
 
 
+## What's new in v1.10.15
+
+- **Token ledger** (Tokens → *Ledger*): every token printed for a token item (roti, naan… — chosen items or whole categories) is recorded with its **token number, quantity, amount and how many times it was printed**. The page shows tokens issued, total quantity, quantity per item and **duplicate prints** (a reprint is marked *DUPLICATE* on the slip and in red in the ledger).
+- **Print Token on the POS:** with *Settings → Tokens → Token items → When a token item is tapped = Add to cart* (default), token items go into the cart like any item and a **Print Token** button appears above Pay. It prints the token for the token items and records it; pressing it again for the same quantities asks before printing a DUPLICATE; adding more quantity prints a token for the extra only. *Instant sale* keeps the old quantity-pad flow (also recorded in the ledger).
+- **KOT vs token:** the kitchen slip says *KITCHEN ORDER* (KOT) and is separate from tokens (Auto KOT / manual KOT as in v1.10.14).
+
 ## What's new in v1.10.14
 
 - **Back to the proven v1.8.1 print layout** (the one that printed well on every printer): full printable width (72 mm on 80 mm paper, 48 mm on 58 mm), 1× rendering, equal left/right margins, and the original *Compact* mode. Saved layouts from v1.10.x (Print area, Print width, Side balance, Fit to printer, High quality) are reset once to this default; the options are still there if a particular printer needs them.

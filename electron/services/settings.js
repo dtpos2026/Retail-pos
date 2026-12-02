@@ -91,6 +91,7 @@ const DEFAULTS = {
     quickEnabled: false,
     quickCategoryIds: [],
     quickProductIds: [],
+    quickMode: 'cart', // cart = token items go into the cart and a Print Token button (next to Pay) prints + records the token | instant = quantity pad, sold at once
     quickOrderTypes: ['takeaway'], // POS modes in which tapping such an item makes the instant token sale
     autoKot: false, // print the kitchen ticket (KOT) automatically as soon as an order is created (any order type); off = print it by hand from Hold / Running
     kotWhenOff: true, // token system switched off: print a kitchen ticket (KOT) after each paid takeaway / delivery order
@@ -282,6 +283,7 @@ function validate(section, v) {
   if (section === 'token') {
     if (![58, 80].includes(Number(v.paperWidth))) throw new AppError('Token paper width must be 58mm or 80mm.');
     if (v.digits < 1 || v.digits > 6) throw new AppError('Token digits must be between 1 and 6.');
+    if (!['cart', 'instant'].includes(v.quickMode)) v.quickMode = 'cart';
   }
   if (section === 'sales') {
     if (v.taxRate < 0 || v.taxRate > 100) throw new AppError('Tax rate must be between 0 and 100.');

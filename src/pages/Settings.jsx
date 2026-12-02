@@ -483,9 +483,13 @@ function TokenItemsCard({ s }) {
   const found = q.trim() ? prods.filter((p) => !p.is_deal && p.name.toLowerCase().includes(q.trim().toLowerCase()) && !(v.quickProductIds || []).includes(p.id)).slice(0, 6) : [];
   return (
     <div className="card card-pad col" style={{ gap: 12 }}>
-      <ToggleRow title="Token items (roti, naan…)" desc="Tapping such an item asks how many and sells it at once: a token with the price is printed — no bill and no kitchen ticket. Works even when the token system is off." checked={v.quickEnabled} onChange={s.set('quickEnabled')} />
+      <ToggleRow title="Token items (roti, naan…)" desc="Items like roti / naan whose token goes to the tandoor / counter. Every token printed is recorded (token number, quantity, duplicates) in Tokens → Ledger. Works even when the token system is off." checked={v.quickEnabled} onChange={s.set('quickEnabled')} />
       {v.quickEnabled && (
         <>
+          <div className="toggle-row">
+            <div className="t"><div>When a token item is tapped</div><div>Cart: it goes into the cart and a <b>Print Token</b> button (next to Pay) prints and records the token. Instant: asks the quantity and sells it at once.</div></div>
+            <Seg value={v.quickMode || 'cart'} onChange={s.set('quickMode')} options={[{ value: 'cart', label: 'Add to cart' }, { value: 'instant', label: 'Instant sale' }]} />
+          </div>
           <div className="toggle-row">
             <div className="t"><div>Use it on the POS in</div><div>Recorded as a paid counter (takeaway) sale.</div></div>
             {[['takeaway', 'Takeaway'], ['dine_in', 'Dine-In'], ['delivery', 'Delivery']].map(([k, l]) => <Check key={k} label={l} checked={(v.quickOrderTypes || []).includes(k)} onChange={(on) => toggle('quickOrderTypes', k, on)} />)}

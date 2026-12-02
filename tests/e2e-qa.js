@@ -192,6 +192,38 @@ let failed = false;
     await page.keyboard.press('Escape');
   });
 
+  await step('Token ledger: token items go to the cart, Print Token prints + records qty, a second press is a marked DUPLICATE', async () => {
+    const cat = await inv('categories.save', { name: 'Tandoor QA', color: '#a16207' });
+    const cid = typeof cat === 'object' ? cat.id : cat;
+    await inv('products.save', { name: 'Roti QA', sale_price: 20, category_id: cid });
+    const tk = (await inv('settings.getAll')).token;
+    await inv('settings.set', { section: 'token', values: { ...tk, autoKot: false, enabled: false, quickEnabled: true, quickMode: 'cart', quickCategoryIds: [cid], quickProductIds: [], quickOrderTypes: ['takeaway'] } });
+    await page.reload(); await page.waitForSelector('.sidebar');
+    await page.click('a[href="#/pos"]');
+    await page.waitForSelector('.pcard');
+    await page.fill('input[placeholder^="Search product"]', 'Roti QA');
+    await page.click('.pcard:has-text("Roti QA") >> nth=0');
+    await page.click('.pcard:has-text("Roti QA") >> nth=0');
+    await page.click('.pcard:has-text("Roti QA") >> nth=0');
+    await page.waitForSelector('button:has-text("Print Token")');
+    let c0 = comCuts();
+    await page.click('button:has-text("Print Token")');
+    await page.waitForTimeout(3500);
+    if (comCuts() - c0 !== 1) throw new Error(`Print Token: expected 1 slip, got ${comCuts() - c0}`);
+    c0 = comCuts();
+    await page.click('button:has-text("Print Token")');
+    await page.click('.modal button:has-text("Print duplicate")');
+    await page.waitForTimeout(3500);
+    if (comCuts() - c0 !== 1) throw new Error(`duplicate token: expected 1 slip, got ${comCuts() - c0}`);
+    const led = await inv('tokens.ledger', {});
+    const row = led.rows.find((r) => r.items.some((i) => i.name === 'Roti QA'));
+    if (!row || row.qty !== 3 || row.print_count !== 2) throw new Error('ledger row wrong: ' + JSON.stringify(row && { qty: row.qty, pc: row.print_count }));
+    await page.click('a[href="#/tokens"]');
+    await page.waitForSelector('text=DUPLICATE');
+    await page.waitForSelector('text=Quantity per item');
+    await shot('qa-token-ledger');
+  });
+
   await step('cashier: cannot change settings, inventory type or pair printers', async () => {
     await logout();
     await loginAs('Cashier', '1111');

@@ -182,3 +182,43 @@ test('dine-in per head and manual service charge: totals, settings gate, persist
   orders.cancel({ id: t.id }); orders.cancel({ id: o.id });
   settings.set('sales', sales);
 });
+
+test('token ledger: every printed token is recorded with quantity; reprints show as duplicates', () => {
+  auth.login({ username: 'admin', password: 'admin123' });
+  const tokens = require('../electron/services/tokens');
+  const printService = require('../electron/printing/printService');
+  const cat = require('../electron/services/categories');
+  const c = pid(cat.save({ name: 'Tandoor2', color: '#a16207' }));
+  const roti = pid(products.save({ name: 'Roti L', sale_price: 20, category_id: c }));
+  const naan = pid(products.save({ name: 'Naan L', sale_price: 40, category_id: c }));
+  const tea = pid(products.save({ name: 'Tea L', sale_price: 60 }));
+  settings.set('token', { enabled: false, quickEnabled: true, quickMode: 'cart', quickCategoryIds: [c], quickProductIds: [], quickOrderTypes: ['takeaway'] });
+  const before = tokens.ledger({}).summary;
+  const a = tokens.ledgerCreate({ items: [{ productId: roti, qty: 4 }, { productId: naan, qty: 2 }], orderType: 'takeaway' });
+  assert.equal(a.qty, 6); assert.equal(a.amount, 160); assert.equal(a.print_count, 0);
+  assert.throws(() => tokens.ledgerCreate({ items: [{ productId: tea, qty: 1 }], orderType: 'takeaway' }), /not a token item/);
+  assert.throws(() => tokens.ledgerCreate({ items: [{ productId: roti, qty: 1 }], orderType: 'dine_in' }), /not a token item/);
+  assert.match(printService.ledgerTokenHtml(a), /TOKEN/);
+  assert.doesNotMatch(printService.ledgerTokenHtml(a), /DUPLICATE/);
+  tokens.ledgerPrinted({ id: a.id });
+  tokens.ledgerPrinted({ id: a.id }); // printed again
+  const dup = tokens.ledgerGet(a.id);
+  assert.equal(dup.print_count, 2); assert.equal(dup.duplicate, true);
+  assert.match(printService.ledgerTokenHtml(dup), /DUPLICATE 3/);
+  const b = tokens.ledgerCreate({ items: [{ productId: roti, qty: 10 }], orderType: 'takeaway' });
+  assert.notEqual(a.token_no, b.token_no);
+  const l = tokens.ledger({});
+  assert.equal(l.summary.tokens - before.tokens, 2);
+  assert.equal(l.summary.qty - before.qty, 16);
+  assert.equal(l.summary.duplicates - before.duplicates, 1);
+  assert.equal(l.summary.unprinted - before.unprinted, 1, 'b was never printed');
+  const rotiTotal = l.summary.byItem.find((i) => i.name === 'Roti L');
+  assert.equal(rotiTotal.qty, 14);
+  // an instant counter sale is recorded too, and its reprint counts as a duplicate
+  const o = orders.quickToken({ productId: roti, qty: 3, orderType: 'takeaway' });
+  const q = tokens.ledgerFromOrder(o);
+  assert.equal(q.source, 'quick'); assert.equal(q.qty, 3); assert.equal(q.order_id, o.id);
+  tokens.ledgerPrinted({ orderId: o.id });
+  tokens.ledgerPrinted({ orderId: o.id });
+  assert.equal(tokens.ledgerGet(q.id).print_count, 2);
+});
