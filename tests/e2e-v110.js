@@ -232,7 +232,7 @@ let failed = false;
     const roti = await inv('products.save', { name: 'Roti', category_id: cats[0].id, sale_price: 20, unit: 'roti' });
     const rotiId = roti.id || roti;
     const tok = (await inv('settings.getAll')).token;
-    await inv('settings.set', { section: 'token', values: { ...tok, quickEnabled: true, quickProductIds: [rotiId], quickCategoryIds: [], quickOrderTypes: ['takeaway'] } });
+    await inv('settings.set', { section: 'token', values: { ...tok, quickEnabled: true, quickMode: 'instant', quickProductIds: [rotiId], quickCategoryIds: [], quickOrderTypes: ['takeaway'] } });
     await page.reload(); // the signed-in session survives; settings are read again
     await page.waitForSelector('.sidebar');
     await page.click('a[href="#/pos"]');
