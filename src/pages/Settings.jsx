@@ -411,6 +411,9 @@ function PrinterTab() {
               <Field label="Extra feed (mm)" hint="Blank space after the receipt"><NumberInput value={s.v.feedMm} onChange={(x) => s.set('feedMm')(Number(x))} /></Field>
               <Field label="Print quality" hint="Standard = the proven v1.8.1 print"><Select value={s.v.quality || 'standard'} onChange={(e) => s.set('quality')(e.target.value)} options={[{ value: 'standard', label: 'Standard (as v1.8.1)' }, { value: 'high', label: 'High (sharper, 2×)' }]} /></Field>
               <Field label="Print darkness"><Select value={s.v.darkness} onChange={(e) => s.set('darkness')(e.target.value)} options={[{ value: 'light', label: 'Light' }, { value: 'normal', label: 'Normal' }, { value: 'dark', label: 'Dark / bold' }]} /></Field>
+              <details style={{ gridColumn: '1 / -1' }}>
+                <summary className="b small" style={{ cursor: 'pointer' }}>Advanced — only if a printer cuts the edges or the side margins look uneven (the default fits standard printers)</summary>
+                <div className="form-grid" style={{ gridTemplateColumns: 'repeat(4, 1fr)', marginTop: 10 }}>
               <Field label="Side balance (dots)" hint="Left/right equal: − moves print left, + moves it right"><div className="row" style={{ gap: 6 }}>
                 <Button size="sm" onClick={() => s.set('shift')(Math.max(-96, (Number(s.v.shift) || 0) - 4))} title="Move print left">◄</Button>
                 <div className="input b center" style={{ minWidth: 56, textAlign: 'center' }}>{Number(s.v.shift) > 0 ? '+' : ''}{Number(s.v.shift) || 0}</div>
@@ -434,6 +437,8 @@ function PrinterTab() {
                 </div>
                 <div className="small faint" style={{ marginTop: 4 }}>{Number(s.v.calWidth) > 0 ? `Fitted: ${Number(s.v.calWidth) / 8} mm visible, ${Number(s.v.calLeft) / 8} mm hidden on the left. ` : 'Not fitted yet (automatic). '}The receipt is centred in what your printer really shows, so both side gaps are equal.</div>
               </div>
+                </div>
+              </details>
               <div className="full" style={{ gridColumn: '1 / -1' }}><Check label="Compatibility cut for older printers (feed, then cut)" checked={s.v.compatCut} onChange={s.set('compatCut')} /></div>
             </div>
           )}

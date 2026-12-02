@@ -14,6 +14,11 @@ Retail-pos/                  ← POS software (Windows, offline). Run npm comman
 ```
 
 
+## What's new in v1.10.16
+
+- **Compact mode is a little tighter** (about 30 % less paper on every design, text still clear). The default print layout stays the v1.8.1 one (full printable width, equal side margins, original quality).
+- **Printer fitting is now under "Advanced"** (Settings → Printers → Thermal): Side balance, Print area, Print width and Fit to printer are tucked away — the default already suits standard printers; open it only if a particular printer cuts the edges.
+
 ## What's new in v1.10.15
 
 - **Token ledger** (Tokens → *Ledger*): every token printed for a token item (roti, naan… — chosen items or whole categories) is recorded with its **token number, quantity, amount and how many times it was printed**. The page shows tokens issued, total quantity, quantity per item and **duplicate prints** (a reprint is marked *DUPLICATE* on the slip and in red in the ledger).
