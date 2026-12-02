@@ -54,11 +54,12 @@ const DEFAULTS = {
     autoPrintToken: true,
     method: 'thermal', // thermal = direct ESC/POS (fast, exact length, exact cut) | driver = Windows driver
     cut: 'partial', // partial | full | none
-    feedMm: 3, // extra blank feed after the receipt before the cut
+    feedMm: 0, // extra blank feed after the receipt's bottom margin, before the cut (0 = nothing added)
+    resetArea: true, // before every print tell the printer: left margin 0, print width = the picture (same start on every printer)
     darkness: 'normal', // light | normal | dark
     dots: 0, // 0 = auto (384 for 58mm, 576 for 80mm)
     printArea: 'full', // full (as in v1.8.1: the whole printable width) | standard | narrow — optional blank strip at both edges (2 / 4 mm)
-    layoutRev: 4, // bumped when the print layout defaults change; older saved layouts are reset once to the v1.8.1 behaviour
+    layoutRev: 5, // bumped when the print layout defaults change; older saved layouts are reset once to the v1.8.1 behaviour
     calLeft: 0, // "Fit to printer": dots hidden at the left edge (measured with the numbered ruler)
     calWidth: 0, // "Fit to printer": dots visible (0 = not calibrated)
     shift: 0, // horizontal balance in dots (+ moves the print to the right, - to the left)
@@ -194,8 +195,13 @@ function get(section) {
   }
   if (section === 'receipt' && stored) migrateMargins(stored);
   if (section === 'printer' && stored && stored.layoutRev !== DEFAULTS.printer.layoutRev) {
-    // v1.10.13 hotfix: go back to the proven v1.8.1 print layout (full width, 1x, no side strip / fitting / balance)
-    Object.assign(stored, { printArea: 'full', quality: 'standard', shift: 0, dots: 0, calLeft: 0, calWidth: 0, layoutRev: DEFAULTS.printer.layoutRev });
+    if (!(stored.layoutRev >= 4)) {
+      // v1.10.14: go back to the proven v1.8.1 print layout (full width, 1x, no side strip / fitting / balance)
+      Object.assign(stored, { printArea: 'full', quality: 'standard', shift: 0, dots: 0, calLeft: 0, calWidth: 0 });
+    }
+    // v1.10.17: no hidden extra paper — the old default "3 mm extra feed" becomes 0 (a feed you chose yourself is kept)
+    if (Number(stored.feedMm) === 3) stored.feedMm = 0;
+    stored.layoutRev = DEFAULTS.printer.layoutRev;
     ctx.db.run("INSERT INTO settings (key, value) VALUES ('printer', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", [JSON.stringify(stored)]);
   }
   const value = merge(DEFAULTS[section], stored);

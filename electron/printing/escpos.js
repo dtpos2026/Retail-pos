@@ -186,10 +186,13 @@ function segments(bitmap, minBlank) {
  * @param {{width:number,height:number,rowBytes:number,data:Buffer}} bitmap
  * @param {{cut?:'partial'|'full'|'none', feedMm?:number, compatCut?:boolean, copies?:number, band?:number}} opts
  */
-function buildJob(bitmap, { cut = 'partial', feedMm = 3, compatCut = false, copies = 1, band = 240, drawer = false, blankRun = 40 } = {}) {
+function buildJob(bitmap, { cut = 'partial', feedMm = 0, compatCut = false, copies = 1, band = 240, drawer = false, blankRun = 40, area = 0 } = {}) {
   const parts = [];
   for (let c = 0; c < Math.max(1, copies); c++) {
     parts.push(Buffer.from([ESC, 0x40])); // initialise
+    // Standard print area on every printer: left margin 0 and a print width equal to the picture (GS L / GS W), so a
+    // printer whose memory switches / earlier jobs left an offset still starts at the real left edge.
+    if (area > 0) parts.push(Buffer.from([GS, 0x4c, 0x00, 0x00, GS, 0x57, area & 0xff, (area >> 8) & 0xff]));
     if (drawer && c === 0) parts.push(Buffer.from([ESC, 0x70, 0x00, 0x19, 0xfa])); // kick the cash drawer (pin 2)
     // Long blank stretches (gaps between sections) become a quick paper feed instead of rows of zero bytes:
     // much less data to send, so the receipt starts and finishes sooner.
@@ -239,6 +242,8 @@ function decodeJob(buf) {
       feeds += buf[i + 2];
       pendingFeed += buf[i + 2]; // a feed between two picture bands is a blank stretch of the image
       i += 3;
+    } else if (buf[i] === GS && (buf[i + 1] === 0x4c || buf[i + 1] === 0x57)) {
+      i += 4; // left margin / print area width
     } else if (buf[i] === ESC && buf[i + 1] === 0x70) {
       i += 5;
     } else if (buf[i] === GS && buf[i + 1] === 0x76 && buf[i + 2] === 0x30) {

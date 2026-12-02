@@ -14,6 +14,11 @@ Retail-pos/                  ← POS software (Windows, offline). Run npm comman
 ```
 
 
+## What's new in v1.10.17
+
+- **No hidden extra paper:** the bottom margin you set is now really kept, and *Extra feed* defaults to **0** (the old default 3 mm is reset once; a value you chose yourself stays). Blank paper below the text = your bottom margin + Extra feed, nothing else. (The blank paper before the first line of the *next* slip is the printer's own head-to-cutter gap — it exists on every cutter printer and cannot be removed by software.)
+- **Same start on every printer:** before each print the printer is told *left margin 0* and *print width = the picture* (ESC/POS `GS L` / `GS W`), so a printer with an offset left over from its own settings starts at the true left edge. Switch off under Advanced if a printer ever misbehaves.
+
 ## What's new in v1.10.16
 
 - **Compact mode is a little tighter** (about 30 % less paper on every design, text still clear). The default print layout stays the v1.8.1 one (full printable width, equal side margins, original quality).

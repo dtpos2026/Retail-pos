@@ -245,3 +245,13 @@ test('v1.8.1 print layout is the default; an older saved layout is reset once', 
   assert.deepEqual([e.total, e.left, e.right, e.content], [576, 0, 0, 576], '80 mm = 576 dots edge to edge, as in v1.8.1');
   assert.equal(escpos.effectiveDots(58, d).content, 384);
 });
+
+test('job resets the printer print area (left margin 0 + width) and feeds exactly what was asked', () => {
+  const bmp = { rowBytes: 72, height: 4, width: 576, data: Buffer.alloc(72 * 4, 1) };
+  const hex = escpos.buildJob(bmp, { area: 576 }).toString('hex');
+  assert.ok(hex.includes('1d4c00001d574002'), 'GS L 0, GS W 576');
+  assert.equal(escpos.buildJob(bmp, {}).toString('hex').includes('1d4c'), false, 'off when not asked');
+  const d = escpos.decodeJob(escpos.buildJob(bmp, { area: 576, feedMm: 0 }));
+  assert.equal(d.height, 4); assert.equal(d.cuts, 1); assert.equal(d.feedDots, 0, 'no hidden feed with Extra feed 0');
+  assert.equal(require('../electron/services/settings').DEFAULTS.printer.feedMm, 0);
+});

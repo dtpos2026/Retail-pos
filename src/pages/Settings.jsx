@@ -408,12 +408,13 @@ function PrinterTab() {
           {s.v.method === 'thermal' && (
             <div className="form-grid" style={{ gridTemplateColumns: 'repeat(4, 1fr)' }}>
               <Field label="Paper cut"><Select value={s.v.cut} onChange={(e) => s.set('cut')(e.target.value)} options={[{ value: 'partial', label: 'Partial cut' }, { value: 'full', label: 'Full cut' }, { value: 'none', label: 'No cut (tear)' }]} /></Field>
-              <Field label="Extra feed (mm)" hint="Blank space after the receipt"><NumberInput value={s.v.feedMm} onChange={(x) => s.set('feedMm')(Number(x))} /></Field>
+              <Field label="Extra feed (mm)" hint="0 = only your bottom margin. (The paper before the first line is the printer's own head-to-cutter gap.)"><NumberInput value={s.v.feedMm} onChange={(x) => s.set('feedMm')(Number(x))} /></Field>
               <Field label="Print quality" hint="Standard = the proven v1.8.1 print"><Select value={s.v.quality || 'standard'} onChange={(e) => s.set('quality')(e.target.value)} options={[{ value: 'standard', label: 'Standard (as v1.8.1)' }, { value: 'high', label: 'High (sharper, 2×)' }]} /></Field>
               <Field label="Print darkness"><Select value={s.v.darkness} onChange={(e) => s.set('darkness')(e.target.value)} options={[{ value: 'light', label: 'Light' }, { value: 'normal', label: 'Normal' }, { value: 'dark', label: 'Dark / bold' }]} /></Field>
               <details style={{ gridColumn: '1 / -1' }}>
                 <summary className="b small" style={{ cursor: 'pointer' }}>Advanced — only if a printer cuts the edges or the side margins look uneven (the default fits standard printers)</summary>
                 <div className="form-grid" style={{ gridTemplateColumns: 'repeat(4, 1fr)', marginTop: 10 }}>
+                  <div className="full" style={{ gridColumn: '1 / -1' }}><Check label="Reset printer margins before every print (left margin 0, full width) — same start on every printer" checked={s.v.resetArea !== false} onChange={s.set('resetArea')} /></div>
               <Field label="Side balance (dots)" hint="Left/right equal: − moves print left, + moves it right"><div className="row" style={{ gap: 6 }}>
                 <Button size="sm" onClick={() => s.set('shift')(Math.max(-96, (Number(s.v.shift) || 0) - 4))} title="Move print left">◄</Button>
                 <div className="input b center" style={{ minWidth: 56, textAlign: 'center' }}>{Number(s.v.shift) > 0 ? '+' : ''}{Number(s.v.shift) || 0}</div>

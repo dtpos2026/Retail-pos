@@ -236,11 +236,13 @@ async function buildThermalJob(html, { widthMm, copies = 1, drawer = false, rule
   img.width = dots;
   const looksBlank = !gray.some((v) => v < 200);
   if (looksBlank) throw new AppError('The receipt image came out blank. Switch to "Windows driver" print method in Settings → Printers and try again.');
+  // The bottom margin you set is kept as it is, then exactly "Extra feed" — no hidden extra paper.
+  const keep = Math.max(6, Math.round((Number(settings.get('receipt').marginBottom) || 0) * 8));
   const bitmap = escpos.trimBlankTail(
     escpos.packBitmap(gray, img.width, img.height, { threshold: escpos.DARKNESS[pr.darkness] || 150, ditherRects: img.imgRects }),
-    6
+    keep
   );
-  const job = escpos.buildJob(bitmap, { cut: pr.cut, feedMm: pr.feedMm, compatCut: pr.compatCut, copies, drawer: drawer && !!pr.openDrawer });
+  const job = escpos.buildJob(bitmap, { cut: pr.cut, feedMm: pr.feedMm, compatCut: pr.compatCut, copies, drawer: drawer && !!pr.openDrawer, area: pr.resetArea === false ? 0 : dots });
   return { job, bitmap };
 }
 
