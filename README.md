@@ -14,6 +14,10 @@ Retail-pos/                  ← POS software (Windows, offline). Run npm comman
 ```
 
 
+## What's new in v1.10.21
+
+- **Security hardening:** the USB printer name that is passed to PowerShell now keeps only plain letters, digits and `. _ - ( )`; developer tools (Ctrl+Shift+F12) work only in development builds; Super Admin panel dependencies updated (react-router, websocket-driver, re2js).
+
 ## What's new in v1.10.20
 
 - **Left and right gap, separately or equal** (Settings → Printers → Thermal → Advanced): *Left gap (mm)* and *Right gap (mm)* move the print away from either edge in 0.5 mm steps; tick **Equal on both sides** (or press *Make equal*) to use one value for both. 0 = as v1.8.1. Use *Margin test* to check.
