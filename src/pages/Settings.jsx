@@ -115,7 +115,7 @@ function BusinessTab() {
           </div>
         </div>
         <input ref={fileRef} type="file" accept="image/png,image/jpeg" hidden onChange={pickLogo} />
-        <div className="small faint">Logo size and alignment on receipts are set in the Receipt tab.</div>
+        <div className="small faint">Logo size and alignment on receipts are set in the Receipt tab (Small / Medium / Large / Full buttons).</div>
       </div>
     </div>
   );
@@ -256,7 +256,14 @@ function ReceiptTab() {
               <Select value={v.nameAlign} onChange={(e) => s.set('nameAlign')(e.target.value)} options={['left', 'center', 'right'].map((x) => ({ value: x, label: x[0].toUpperCase() + x.slice(1) }))} />
             </Field>
             <Field label="Copies"><NumberInput value={v.copies} onChange={(x) => s.set('copies')(Number(x))} /></Field>
-            <Field label="Logo size (% width)"><NumberInput value={v.logoWidth} onChange={(x) => s.set('logoWidth')(Number(x))} /></Field>
+            <Field label="Logo size (% width)" hint="Bigger / smaller logo on the bill">
+              <div className="col" style={{ gap: 6 }}>
+                <NumberInput value={v.logoWidth} onChange={(x) => s.set('logoWidth')(Number(x))} />
+                <div className="row" style={{ gap: 4, flexWrap: 'wrap' }}>
+                  {[['Small', 20], ['Medium', 36], ['Large', 55], ['Full', 90]].map(([l, n]) => <Button key={n} size="sm" variant={Number(v.logoWidth) === n ? 'primary' : 'ghost'} onClick={() => s.set('logoWidth')(n)}>{l}</Button>)}
+                </div>
+              </div>
+            </Field>
             <Field label="Logo align">
               <Select value={v.logoAlign} onChange={(e) => s.set('logoAlign')(e.target.value)} options={['left', 'center', 'right'].map((x) => ({ value: x, label: x[0].toUpperCase() + x.slice(1) }))} />
             </Field>
@@ -602,6 +609,12 @@ function TokenTab() {
           <div className="grid grid-2" style={{ gap: 0, columnGap: 24, marginTop: 8 }}>
             <ToggleRow title="Show business name" checked={v.showBusinessName} onChange={s.set('showBusinessName')} />
             <ToggleRow title="Show logo" checked={v.showLogo} onChange={s.set('showLogo')} />
+            {v.showLogo && (
+              <div className="toggle-row">
+                <div className="t"><div>Token logo size</div><div>{Number(v.logoWidth) || 38}% of the width</div></div>
+                <input type="range" min="10" max="100" step="2" value={Number(v.logoWidth) || 38} onChange={(e) => s.set('logoWidth')(Number(e.target.value))} style={{ width: 160 }} />
+              </div>
+            )}
             <ToggleRow title="Show items" checked={v.showItems} onChange={s.set('showItems')} />
             <ToggleRow title="Show item prices" checked={v.showPrices} onChange={s.set('showPrices')} />
             <ToggleRow title="Show total" checked={v.showTotal} onChange={s.set('showTotal')} />

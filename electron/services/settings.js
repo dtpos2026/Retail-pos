@@ -89,6 +89,7 @@ const DEFAULTS = {
     showTotal: true,
     showBusinessName: true,
     showLogo: false,
+    logoWidth: 38, // token logo size, percentage of the printable width
     numberSize: 56,
     design: 'classic', // classic | boxed | bold | minimal | ticket
     footer: 'Please wait for your number to be called.',
@@ -297,6 +298,7 @@ function validate(section, v) {
   if (section === 'token') {
     if (![58, 80].includes(Number(v.paperWidth))) throw new AppError('Token paper width must be 58mm or 80mm.');
     if (v.digits < 1 || v.digits > 6) throw new AppError('Token digits must be between 1 and 6.');
+    if (!(Number(v.logoWidth) >= 10 && Number(v.logoWidth) <= 100)) throw new AppError('Token logo size must be between 10% and 100%.');
     if (!['cart', 'instant'].includes(v.quickMode)) v.quickMode = 'cart';
   }
   if (section === 'sales') {

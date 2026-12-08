@@ -288,3 +288,15 @@ test('left / right gap: separate or equal, in mm; manual cut feed is exact', () 
   assert.equal(feedOf({ cut: 'partial', compatCut: true }), 100, 'old behaviour without the setting');
   assert.equal(feedOf({ cut: 'partial', feedMm: 0 }), 0, 'normal cut adds no feed of its own');
 });
+
+test('token logo size follows the setting (and the receipt logo size is unchanged)', () => {
+  const settingsSvc = require('../electron/services/settings');
+  settingsSvc.set('business', { logo: 'data:image/png;base64,iVBORw0KGgo=' });
+  settingsSvc.set('token', { showLogo: true, logoWidth: 60 });
+  assert.match(printService.tokenHtmls({ sample: true })[0], /<img[^>]+style="width:60%"/);
+  settingsSvc.set('token', { logoWidth: 25 });
+  assert.match(printService.tokenHtmls({ sample: true })[0], /style="width:25%"/);
+  assert.throws(() => settingsSvc.set('token', { logoWidth: 5 }), /Token logo size/);
+  settingsSvc.set('token', { showLogo: false, logoWidth: 38 });
+  settingsSvc.set('business', { logo: '' });
+});

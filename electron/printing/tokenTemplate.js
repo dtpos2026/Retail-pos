@@ -37,7 +37,7 @@ function tokenParts(order, token, cfg) {
   const multi = order.tokens && order.tokens.length > 1;
   const total = multi ? items.reduce((s, i) => s + (Number(i.total) || 0), 0) : order.total;
   const logo =
-    cfg.showLogo && business.logo ? `<div class="logo" style="justify-content:center"><img src="${business.logo}" style="width:38%" alt=""></div>` : '';
+    cfg.showLogo && business.logo ? `<div class="logo" style="justify-content:center"><img src="${business.logo}" style="width:${Math.max(10, Math.min(100, Number(cfg.logoWidth) || 38))}%" alt=""></div>` : '';
   const name = cfg.showBusinessName ? `<div class="b" style="font-size:1.3em">${t(business.name)}</div>` : '';
   const itemsHtml = (big = false) =>
     cfg.showItems

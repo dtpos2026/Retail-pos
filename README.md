@@ -14,6 +14,10 @@ Retail-pos/                  ← POS software (Windows, offline). Run npm comman
 ```
 
 
+## What's new in v1.10.22
+
+- **Logo size, bigger or smaller:** Receipt tab — *Logo size (% width)* now has quick **Small / Medium / Large / Full** buttons next to the number; Tokens tab — new **Token logo size** slider (10–100 %) when *Show logo* is on.
+
 ## What's new in v1.10.21
 
 - **Security hardening:** the USB printer name that is passed to PowerShell now keeps only plain letters, digits and `. _ - ( )`; developer tools (Ctrl+Shift+F12) work only in development builds; Super Admin panel dependencies updated (react-router, websocket-driver, re2js).
