@@ -14,6 +14,10 @@ Retail-pos/                  ← POS software (Windows, offline). Run npm comman
 ```
 
 
+## What's new in v1.10.23
+
+- **Window now always opens full-screen-size:** the window's minimum size is limited to the real usable screen area, and the maximize is repeated once the window is shown. (A 1366×768 laptop at 125–150 % Windows scaling has less room than the old fixed 1100×680 minimum, so Windows refused to maximize.) If it is ever small, double-click the title bar or press **Win + ↑**.
+
 ## What's new in v1.10.22
 
 - **Logo size, bigger or smaller:** Receipt tab — *Logo size (% width)* now has quick **Small / Medium / Large / Full** buttons next to the number; Tokens tab — new **Token logo size** slider (10–100 %) when *Show logo* is on.

@@ -2,7 +2,7 @@
 
 const path = require('path');
 const fs = require('fs');
-const { app, BrowserWindow, ipcMain, protocol, Menu, dialog, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, protocol, Menu, dialog, shell, screen } = require('electron');
 
 const ctx = require('./core/context');
 const logger = require('./core/logger');
@@ -110,12 +110,32 @@ function closeSplash() {
 
 let mainWin = null;
 
+/**
+ * The usable screen area (work area) in DIPs. A 1366x768 laptop at 125-150 % Windows scaling has only ~1092x590 usable,
+ * smaller than a fixed 1100x680 minimum — Windows then refuses to maximize the window ("it does not open big").
+ */
+function screenArea() {
+  try {
+    return screen.getPrimaryDisplay().workArea;
+  } catch {
+    return { x: 0, y: 0, width: 1366, height: 768 };
+  }
+}
+
+function fillScreen(win) {
+  const wa = screenArea();
+  win.setMinimumSize(Math.min(1100, wa.width), Math.min(680, wa.height));
+  win.setBounds({ x: wa.x, y: wa.y, width: wa.width, height: wa.height });
+  win.maximize();
+}
+
 function createWindow() {
+  const wa0 = screenArea();
   const win = new BrowserWindow({
-    width: 1366,
-    height: 800,
-    minWidth: 1100,
-    minHeight: 680,
+    width: Math.min(1366, wa0.width),
+    height: Math.min(800, wa0.height),
+    minWidth: Math.min(1100, wa0.width),
+    minHeight: Math.min(680, wa0.height),
     show: false,
     backgroundColor: '#f4f6fb',
     title: 'DT Retail POS',
@@ -138,9 +158,11 @@ function createWindow() {
     // Keep the splash up long enough to be seen, then reveal the app.
     const wait = Math.max(0, SPLASH_MIN_MS - (Date.now() - splashAt));
     setTimeout(() => {
-      win.maximize();
+      fillScreen(win);
       win.show();
       closeSplash();
+      // some Windows setups ignore the first maximize before the window is visible: do it again once it is shown
+      setTimeout(() => { if (!win.isDestroyed() && !win.isMaximized() && !win.isFullScreen()) fillScreen(win); }, 400);
       setTimeout(() => printer.warmUp(), 800);
     }, wait);
   });

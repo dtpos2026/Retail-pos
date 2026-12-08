@@ -97,7 +97,7 @@ td,th{vertical-align:top}
 .r{text-align:right}.c{text-align:center}.l{text-align:left}
 .b{font-weight:700}
 .logo{display:flex;margin-bottom:${compact ? 1 : 2}mm}
-.logo img{display:block;max-height:34mm;object-fit:contain;filter:grayscale(100%) contrast(1.25)}
+.logo img{display:block;max-width:100%;max-height:120mm;object-fit:contain;filter:grayscale(100%) contrast(1.25)}
 .nowrap{white-space:nowrap}
 .note{font-size:.85em;font-style:italic}
 `;

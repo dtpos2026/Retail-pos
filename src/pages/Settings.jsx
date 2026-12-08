@@ -256,11 +256,11 @@ function ReceiptTab() {
               <Select value={v.nameAlign} onChange={(e) => s.set('nameAlign')(e.target.value)} options={['left', 'center', 'right'].map((x) => ({ value: x, label: x[0].toUpperCase() + x.slice(1) }))} />
             </Field>
             <Field label="Copies"><NumberInput value={v.copies} onChange={(x) => s.set('copies')(Number(x))} /></Field>
-            <Field label="Logo size (% width)" hint="Bigger / smaller logo on the bill">
+            <Field label="Logo size (% width)" hint="100 = the full printable width (the largest possible)">
               <div className="col" style={{ gap: 6 }}>
                 <NumberInput value={v.logoWidth} onChange={(x) => s.set('logoWidth')(Number(x))} />
                 <div className="row" style={{ gap: 4, flexWrap: 'wrap' }}>
-                  {[['Small', 20], ['Medium', 36], ['Large', 55], ['Full', 90]].map(([l, n]) => <Button key={n} size="sm" variant={Number(v.logoWidth) === n ? 'primary' : 'ghost'} onClick={() => s.set('logoWidth')(n)}>{l}</Button>)}
+                  {[['Small', 20], ['Medium', 36], ['Large', 60], ['Full', 100]].map(([l, n]) => <Button key={n} size="sm" variant={Number(v.logoWidth) === n ? 'primary' : 'ghost'} onClick={() => s.set('logoWidth')(n)}>{l}</Button>)}
                 </div>
               </div>
             </Field>
