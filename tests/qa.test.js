@@ -184,3 +184,19 @@ test('token items: open-rate, weighed and sized items are never instant token it
   assert.throws(() => orders.quickToken({ productId: sized, qty: 2, orderType: 'takeaway' }), /not a token item/);
   settings.set('token', tk);
 });
+
+test('security: the USB printer name that reaches PowerShell keeps only safe characters', async () => {
+  const fs2 = require('fs'), os2 = require('os'), path2 = require('path');
+  const dir = fs2.mkdtempSync(path2.join(os2.tmpdir(), 'rpos-sec-'));
+  fs2.writeFileSync(path2.join(dir, 'usb.json'), JSON.stringify([{ port: 'USB001', hasPrinter: false }]));
+  const pairing = require('../electron/printing/pairing');
+  pairing.setFake(dir);
+  try {
+    const r = await pairing.installGeneric({ port: 'USB001', name: "Evil\u2019; Remove-Item C:\\ -Recurse #` $(calc) {x}\nrow" });
+    assert.match(r.printer, /^[A-Za-z0-9 ._()-]+$/);
+    assert.doesNotMatch(r.printer, /[\u2019\u2018'";$`{}\n]/);
+    await assert.rejects(() => pairing.installGeneric({ port: "USB001'; calc; '", name: 'x' }), /USB port/);
+  } finally {
+    pairing.setFake(null);
+  }
+});

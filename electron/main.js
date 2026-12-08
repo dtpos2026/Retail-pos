@@ -156,7 +156,7 @@ function createWindow() {
     if (details.reason !== 'clean-exit') win.reload();
   });
   win.webContents.on('before-input-event', (_e, input) => {
-    if (input.type === 'keyDown' && input.key === 'F12' && input.control && input.shift) win.webContents.toggleDevTools();
+    if (!app.isPackaged && input.type === 'keyDown' && input.key === 'F12' && input.control && input.shift) win.webContents.toggleDevTools(); // developer tools only in development builds
   });
 
   if (isDev) win.loadURL(process.env.RPOS_DEV_SERVER);

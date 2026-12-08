@@ -331,7 +331,9 @@ async function usbPorts() {
 async function installGeneric({ port, name }) {
   const p = String(port || '').trim();
   if (!/^USB\d{3}$/i.test(p)) throw new AppError('Choose a USB port (e.g. USB001).');
-  const printerName = String(name || '').replace(/["'`$]/g, '').trim().slice(0, 60) || `Thermal Printer (${p})`;
+  // The name goes into a PowerShell script: keep only plain letters, digits, spaces and . _ - ( ) (no quotes of any kind,
+  // including the curly ones PowerShell also treats as quotes, no ; $ ` { } or line breaks).
+  const printerName = String(name || '').replace(/[^A-Za-z0-9 ._()-]/g, '').trim().slice(0, 60) || `Thermal Printer (${p})`;
   if (fakeDir) {
     const list = readJson(path.join(fakeDir, 'usb.json'), []);
     const r = list.find((x) => x.port === p);
