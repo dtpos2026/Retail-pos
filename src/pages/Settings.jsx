@@ -415,6 +415,16 @@ function PrinterTab() {
               <details style={{ gridColumn: '1 / -1' }}>
                 <summary className="b small" style={{ cursor: 'pointer' }}>Advanced — only if a printer cuts the edges or the side margins look uneven (the default fits standard printers)</summary>
                 <div className="form-grid" style={{ gridTemplateColumns: 'repeat(4, 1fr)', marginTop: 10 }}>
+                  <div className="full" style={{ gridColumn: '1 / -1' }}>
+                    <div className="b small" style={{ marginBottom: 6 }}>Left / right gap — move the print away from either edge</div>
+                    <div className="row" style={{ gap: 10, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+                      <Check label="Equal on both sides" checked={s.v.padEqual !== false} onChange={(on) => { if (on) s.setV({ ...s.v, padEqual: true, padRightMm: s.v.padLeftMm }); else s.setV({ ...s.v, padEqual: false, padRightMm: s.v.padLeftMm }); }} />
+                      <Field label={s.v.padEqual !== false ? 'Gap, both sides (mm)' : 'Left gap (mm)'}><NumberInput step="0.5" value={s.v.padLeftMm ?? 0} onChange={(x) => { const n = Math.max(0, Math.min(20, Number(x) || 0)); s.setV({ ...s.v, padLeftMm: n, ...(s.v.padEqual !== false ? { padRightMm: n } : {}) }); }} /></Field>
+                      {s.v.padEqual === false && <Field label="Right gap (mm)"><NumberInput step="0.5" value={s.v.padRightMm ?? 0} onChange={(x) => s.set('padRightMm')(Math.max(0, Math.min(20, Number(x) || 0)))} /></Field>}
+                      <Button size="sm" onClick={() => s.setV({ ...s.v, padEqual: true, padRightMm: s.v.padLeftMm })} title="Use the left value for both sides">Make equal</Button>
+                    </div>
+                    <div className="small faint" style={{ marginTop: 4 }}>0 = as v1.8.1. If the left gap looks bigger than the right on paper, raise the Right gap (or lower the Left gap) — 1 mm steps are easy to see. Use Margin test to check.</div>
+                  </div>
                   <div className="full" style={{ gridColumn: '1 / -1' }}><Check label="Reset printer margins before every print (left margin 0, full width) — same start on every printer" checked={s.v.resetArea !== false} onChange={s.set('resetArea')} /></div>
               <Field label="Side balance (dots)" hint="Left/right equal: − moves print left, + moves it right"><div className="row" style={{ gap: 6 }}>
                 <Button size="sm" onClick={() => s.set('shift')(Math.max(-96, (Number(s.v.shift) || 0) - 4))} title="Move print left">◄</Button>
@@ -441,7 +451,8 @@ function PrinterTab() {
               </div>
                 </div>
               </details>
-              <div className="full" style={{ gridColumn: '1 / -1' }}><Check label="Compatibility cut for older printers (feed, then cut)" checked={s.v.compatCut} onChange={s.set('compatCut')} /></div>
+              <div className="full" style={{ gridColumn: '1 / -1' }}><Check label="Manual cut position (feed, then cut) — use when too much blank paper comes out below the print" checked={s.v.compatCut} onChange={s.set('compatCut')} /></div>
+              {s.v.compatCut && <Field label="Feed before cut (mm)" hint="Lower it until the cut sits just below the last line (too low cuts the text)"><NumberInput step="0.5" value={s.v.compatFeedMm ?? 12.5} onChange={(x) => s.set('compatFeedMm')(Math.max(0, Math.min(60, Number(x) || 0)))} /></Field>}
             </div>
           )}
         </div>

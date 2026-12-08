@@ -66,6 +66,10 @@ const DEFAULTS = {
     shift: 0, // horizontal balance in dots (+ moves the print to the right, - to the left)
     autoDetect: true, // pick the thermal printer automatically when none is chosen
     compatCut: false, // older printers without "feed and cut"
+    compatFeedMm: 12.5, // with the compatibility cut: paper pushed out before the cut (≈ head-to-cutter distance; lower it until the cut sits just below the print)
+    padLeftMm: 0, // extra blank gap on the left (mm)
+    padRightMm: 0, // extra blank gap on the right (mm), used when padEqual is off
+    padEqual: true, // one gap value for both sides
     openDrawer: false, // kick the cash drawer (connected to the receipt printer) when a receipt prints
     fallbackAny: true, // chosen printer missing / not working: print on another available printer instead of failing
     quality: 'standard', // high = drawn at 2x and averaged down (sharper text) | standard = 1x
@@ -281,6 +285,8 @@ function validate(section, v) {
     if (!['partial', 'full', 'none'].includes(v.cut)) throw new AppError('Unknown cut mode.');
     if (!Number.isInteger(Number(v.shift)) || v.shift < -96 || v.shift > 96) throw new AppError('Side balance must be a whole number between -96 and 96 dots.');
     if (v.feedMm < 0 || v.feedMm > 30) throw new AppError('Feed must be between 0 and 30 mm.');
+    if (!(Number(v.padLeftMm) >= 0 && Number(v.padLeftMm) <= 20) || !(Number(v.padRightMm) >= 0 && Number(v.padRightMm) <= 20)) throw new AppError('Left / right gap must be between 0 and 20 mm.');
+    if (!(Number(v.compatFeedMm) >= 0 && Number(v.compatFeedMm) <= 60)) throw new AppError('Feed before cut must be between 0 and 60 mm.');
     if (v.calWidth && (!Number.isInteger(Number(v.calWidth)) || v.calWidth < 160 || v.calWidth > 832 || v.calWidth % 8)) throw new AppError('Fit to printer: visible width must be a multiple of 8 between 160 and 832 dots.');
     if (!(Number(v.calLeft) >= 0 && Number(v.calLeft) <= 320 && Number(v.calLeft) % 8 === 0)) v.calLeft = 0;
     if (v.dots && (v.dots < 192 || v.dots > 832 || v.dots % 8)) throw new AppError('Print width (dots) must be a multiple of 8 between 192 and 832, or 0 for automatic.');

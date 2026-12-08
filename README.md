@@ -14,6 +14,11 @@ Retail-pos/                  ← POS software (Windows, offline). Run npm comman
 ```
 
 
+## What's new in v1.10.20
+
+- **Left and right gap, separately or equal** (Settings → Printers → Thermal → Advanced): *Left gap (mm)* and *Right gap (mm)* move the print away from either edge in 0.5 mm steps; tick **Equal on both sides** (or press *Make equal*) to use one value for both. 0 = as v1.8.1. Use *Margin test* to check.
+- **Manual cut position** (replaces the old "compatibility cut"): when a printer pushes too much blank paper out below the print, tick it and set **Feed before cut (mm)** — lower it until the cut sits just below the last line (too low cuts the text). The measured job adds only your bottom margin (about 3 mm) below the text and about 2 mm above it; any larger blank is the printer's own head-to-cutter distance.
+
 ## What's new in v1.10.19
 
 - **More receipt fonts and a Text weight option** (Settings → Receipt): Arial, Tahoma, Verdana, Segoe UI, Calibri, Trebuchet, Consolas, Courier New, Condensed, Serif; and *Text weight* Normal / Darker / Bold / Extra bold for clearer thermal print. For the sharpest result also set Settings → Printers → *Print quality* to High.

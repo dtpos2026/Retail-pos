@@ -272,3 +272,19 @@ test('receipt fonts and text weight: new fonts, darker / bold / extra bold, inva
   assert.equal(settingsSvc.get('receipt').fontWeight, 'normal');
   assert.equal(settingsSvc.DEFAULTS.receipt.fontWeight, 'normal');
 });
+
+test('left / right gap: separate or equal, in mm; manual cut feed is exact', () => {
+  const eq = escpos.effectiveDots(80, { printArea: 'full', padLeftMm: 2, padEqual: true, padRightMm: 9 });
+  assert.deepEqual([eq.left, eq.right, eq.content], [16, 16, 544], 'equal: the left value is used on both sides');
+  const sep = escpos.effectiveDots(80, { printArea: 'full', padLeftMm: 1, padRightMm: 3, padEqual: false });
+  assert.deepEqual([sep.left, sep.right, sep.content], [8, 24, 544]);
+  assert.deepEqual(escpos.effectiveDots(80, { printArea: 'full' }).left, 0, 'default = v1.8.1, no gap');
+  assert.equal(escpos.effectiveDots(80, { padLeftMm: 99, padEqual: true }).left, 160, 'capped at 20 mm');
+  const bmp = { rowBytes: 72, height: 4, width: 576, data: Buffer.alloc(72 * 4, 1) };
+  const feedOf = (o) => escpos.decodeJob(escpos.buildJob(bmp, o)).feedDots;
+  assert.equal(feedOf({ cut: 'partial', compatCut: true, compatFeedMm: 5, feedMm: 0 }), 40, 'feed before cut 5 mm = 40 dots, nothing hidden');
+  assert.equal(feedOf({ cut: 'partial', compatCut: true, compatFeedMm: 5, feedMm: 2 }), 56);
+  assert.equal(feedOf({ cut: 'partial', compatCut: true, compatFeedMm: 40, feedMm: 0 }), 320, 'long feeds are split into several commands');
+  assert.equal(feedOf({ cut: 'partial', compatCut: true }), 100, 'old behaviour without the setting');
+  assert.equal(feedOf({ cut: 'partial', feedMm: 0 }), 0, 'normal cut adds no feed of its own');
+});

@@ -33,8 +33,12 @@ function effectiveDots(paperMm, pr = {}) {
   // "Print area": the same blank strip at BOTH edges (of the visible window), so the print is centred and the last dots
   // (where many printers clip) stay empty. Applies to an explicit Print width too.
   const strip = AREA_STRIP[pr.printArea] ?? 0;
-  const left = calLeft + strip + Math.max(0, shift);
-  const right = strip + Math.max(0, -shift);
+  // Left / right gap (mm): extra blank paper on each side, set separately — or one value for both ("equal").
+  const mmDots = (v) => Math.round(Math.max(0, Math.min(20, Number(v) || 0)) * 8);
+  const gapL = mmDots(pr.padLeftMm);
+  const gapR = pr.padEqual === false ? mmDots(pr.padRightMm) : gapL;
+  const left = calLeft + strip + gapL + Math.max(0, shift);
+  const right = strip + gapR + Math.max(0, -shift);
   return { total, shift, left, right, calibrated: calOn, content: Math.max(160, total - left - right) };
 }
 
@@ -186,7 +190,7 @@ function segments(bitmap, minBlank) {
  * @param {{width:number,height:number,rowBytes:number,data:Buffer}} bitmap
  * @param {{cut?:'partial'|'full'|'none', feedMm?:number, compatCut?:boolean, copies?:number, band?:number}} opts
  */
-function buildJob(bitmap, { cut = 'partial', feedMm = 0, compatCut = false, copies = 1, band = 240, drawer = false, blankRun = 40, area = 0 } = {}) {
+function buildJob(bitmap, { cut = 'partial', feedMm = 0, compatCut = false, compatFeedMm, copies = 1, band = 240, drawer = false, blankRun = 40, area = 0 } = {}) {
   const parts = [];
   for (let c = 0; c < Math.max(1, copies); c++) {
     parts.push(Buffer.from([ESC, 0x40])); // initialise
@@ -212,7 +216,9 @@ function buildJob(bitmap, { cut = 'partial', feedMm = 0, compatCut = false, copi
       // Leave a little paper to tear off.
       parts.push(Buffer.from([ESC, 0x4a, Math.max(feedDots, 96)]));
     } else if (compatCut) {
-      parts.push(Buffer.from([ESC, 0x4a, Math.max(feedDots, 100)])); // feed past the cutter
+      // feed past the cutter: "Feed before cut" (distance to the cutter, tune it per printer) + the extra feed
+      const total = compatFeedMm === undefined ? Math.max(feedDots, 100) : Math.round((Number(compatFeedMm) + Number(feedMm || 0)) * 8);
+      for (let left = Math.max(0, total); left > 0; left -= 255) parts.push(Buffer.from([ESC, 0x4a, Math.min(255, left)]));
       parts.push(Buffer.from([GS, 0x56, cut === 'full' ? 0x00 : 0x01]));
     } else {
       if (feedDots) parts.push(Buffer.from([ESC, 0x4a, feedDots]));

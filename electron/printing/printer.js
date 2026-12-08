@@ -242,7 +242,7 @@ async function buildThermalJob(html, { widthMm, copies = 1, drawer = false, rule
     escpos.packBitmap(gray, img.width, img.height, { threshold: escpos.DARKNESS[pr.darkness] || 150, ditherRects: img.imgRects }),
     keep
   );
-  const job = escpos.buildJob(bitmap, { cut: pr.cut, feedMm: pr.feedMm, compatCut: pr.compatCut, copies, drawer: drawer && !!pr.openDrawer, area: pr.resetArea === false ? 0 : dots });
+  const job = escpos.buildJob(bitmap, { cut: pr.cut, feedMm: pr.feedMm, compatCut: pr.compatCut, compatFeedMm: pr.compatFeedMm, copies, drawer: drawer && !!pr.openDrawer, area: pr.resetArea === false ? 0 : dots });
   return { job, bitmap };
 }
 
